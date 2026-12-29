@@ -1,9 +1,18 @@
 import type { Themes } from 'md-editor-v3'
 
+import type { MarkdownEditorPreviewTheme } from './markdown-editor.models'
+import type { ToolbarPlugin } from './markdown-toolbar.models'
+
 /** Renderização só-leitura com o mesmo pipeline do editor (mermaid, katex, highlight). */
 export interface MarkdownViewProps {
   modelValue: string
   theme?: Themes
+  /** Mesmo `previewTheme` do editor (padrão `'editorial'`). */
+  previewTheme?: MarkdownEditorPreviewTheme
+  /** Cor de destaque (qualquer cor CSS). */
+  accent?: string
+  /** Plugins cujas regras de renderização (`markdownIt`) devem valer aqui. */
+  plugins?: ToolbarPlugin[]
   language?: string
   imageLightbox?: boolean
   /** Blocos ```echarts (baixa o echarts do CDN). */

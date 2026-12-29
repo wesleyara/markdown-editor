@@ -1,11 +1,14 @@
 import { Bug, ClipboardList, LayoutTemplate } from '@lucide/vue'
-import { defineToolbarPlugin } from '../utils/toolbar'
+
 import type { MarkdownTemplate } from '../models/markdown-editor-plugins.models'
+
+import { bilingual } from '../utils/localize'
+import { defineToolbarPlugin } from '../utils/toolbar'
 
 export const defaultTemplates: MarkdownTemplate[] = [
   {
     key: 'bug',
-    label: 'Bug report',
+    label: bilingual('Relato de bug', 'Bug report'),
     icon: Bug,
     content: `## Descrição
 
@@ -20,7 +23,7 @@ export const defaultTemplates: MarkdownTemplate[] = [
   },
   {
     key: 'meeting',
-    label: 'Ata de reunião',
+    label: bilingual('Ata de reunião', 'Meeting notes'),
     icon: ClipboardList,
     content: `## Participantes
 -
@@ -36,30 +39,34 @@ export const defaultTemplates: MarkdownTemplate[] = [
 
 /** Exemplo que usa `getValue`/`setValue`, além de `insert`: modelos que substituem o conteúdo
  * (pedindo confirmação se já houver texto) ou entram no cursor. */
-export function templatesPlugin(options: { templates?: MarkdownTemplate[], confirm?: (message: string) => boolean } = {}) {
+export function templatesPlugin(
+  options: { templates?: MarkdownTemplate[], confirm?: (message: string) => boolean } = {}
+) {
   const templates = options.templates ?? defaultTemplates
   const confirm = options.confirm ?? ((message: string) => window.confirm(message))
 
   return defineToolbarPlugin({
     name: 'templates',
-    buttons: [{
-      key: 'menu',
-      title: 'Modelos',
-      icon: LayoutTemplate,
-      items: templates.map(t => ({
-        key: t.key,
-        label: t.label,
-        icon: t.icon,
-        onSelect: ({ insert, getValue, setValue, focus }) => {
-          if (t.mode === 'replace') {
-            if (getValue().trim() && !confirm('Substituir todo o conteúdo pelo modelo?')) return
-            setValue(t.content)
-            focus()
-            return
+    buttons: [
+      {
+        key: 'menu',
+        title: bilingual('Modelos', 'Templates'),
+        icon: LayoutTemplate,
+        items: templates.map(t => ({
+          key: t.key,
+          label: t.label,
+          icon: t.icon,
+          onSelect: ({ insert, getValue, setValue, focus }) => {
+            if (t.mode === 'replace') {
+              if (getValue().trim() && !confirm('Substituir todo o conteúdo pelo modelo?')) return
+              setValue(t.content)
+              focus()
+              return
+            }
+            insert(() => ({ targetValue: t.content }))
           }
-          insert(() => ({ targetValue: t.content }))
-        }
-      }))
-    }]
+        }))
+      }
+    ]
   })
 }

@@ -33,7 +33,8 @@ function mountEditor(props: Partial<MarkdownEditorProps> = {}) {
   return wrapper
 }
 
-const button = (title: string) => wrapper!.find(`button[title="${title}"]`)
+const button = (label: string) => wrapper!.find(`button[aria-label="${label}"]`)
+const flush = () => new Promise(resolve => setTimeout(resolve, 20))
 
 beforeEach(() => vi.clearAllMocks())
 afterEach(() => wrapper?.unmount())
@@ -132,7 +133,7 @@ describe('MarkdownEditor', () => {
       const titles: string[][] = [[]]
       for (const el of wrapper!.findAll('.mde-toolbar-group:not(.mde-toolbar-group--end) > *')) {
         if (el.classes('mde-divider')) titles.push([])
-        else titles.at(-1)!.push((el.element.tagName === 'BUTTON' ? el : el.find('button')).attributes('title')!)
+        else titles.at(-1)!.push((el.element.tagName === 'BUTTON' ? el : el.find('button')).attributes('aria-label')!)
       }
       return titles
     }
@@ -170,7 +171,7 @@ describe('MarkdownEditor', () => {
 
   it('alterna para o preview e esconde a toolbar de edição', async () => {
     mountEditor()
-    const preview = wrapper!.findAll('button').find(b => b.text() === 'Preview')
+    const preview = wrapper!.findAll('button').find(b => b.attributes('aria-label') === 'Preview')
     await preview!.trigger('click')
 
     expect(wrapper!.find('.md-editor-stub').isVisible()).toBe(false)
@@ -180,7 +181,7 @@ describe('MarkdownEditor', () => {
 
   it('volta ao editor antes de inserir a partir do preview', async () => {
     mountEditor()
-    await wrapper!.findAll('button').find(b => b.text() === 'Preview')!.trigger('click')
+    await wrapper!.findAll('button').find(b => b.attributes('aria-label') === 'Preview')!.trigger('click')
 
     ;(wrapper!.vm as unknown as { insert: (g: typeof md.bold) => void }).insert(md.bold)
     await wrapper!.vm.$nextTick()
@@ -191,7 +192,7 @@ describe('MarkdownEditor', () => {
   it('mantém o mesmo editor montado ao ir e voltar do preview (preserva o Ctrl+Z)', async () => {
     mountEditor()
     const editorEl = wrapper!.find('.md-editor-stub').element
-    const tab = (label: string) => wrapper!.findAll('button').find(b => b.text() === label)!
+    const tab = (label: string) => wrapper!.findAll('button').find(b => b.attributes('aria-label') === label)!
 
     await tab('Preview').trigger('click')
     await tab('Editor').trigger('click')
@@ -207,16 +208,53 @@ describe('MarkdownEditor', () => {
 })
 
 describe('MarkdownEditor em tela cheia', () => {
-  it('abre o editor completo no body e recolhe pelo botão', async () => {
+  const inDialog = (label: string) => document.body.querySelector<HTMLButtonElement>(`.mde-fullscreen button[aria-label="${label}"]`)
+
+  it('move a mesma instância para o diálogo e a devolve ao recolher, quantas vezes for', async () => {
     mountEditor({ modelValue: 'texto' })
-    await button('Expand editor').trigger('click')
+    const editor = document.body.querySelector('.md-editor-stub')!
 
-    const dialog = document.body.querySelector('.mde-fullscreen')!
-    expect(dialog.querySelector('button[title="Bold"]')).not.toBeNull()
-    expect(dialog.querySelector('button[title="Expand editor"]')).toBeNull()
+    for (let i = 0; i < 2; i++) {
+      document.body.querySelector<HTMLButtonElement>('button[aria-label="Expand editor"]')!.click()
+      await flush()
+      expect(document.body.querySelector('.mde-fullscreen .md-editor-stub')).toBe(editor)
+      expect(inDialog('Bold')).not.toBeNull()
 
-    ;(dialog.querySelector('button[title="Exit fullscreen (Esc)"]') as HTMLButtonElement).click()
-    await wrapper!.vm.$nextTick()
+      inDialog('Exit fullscreen')!.click()
+      await flush()
+      expect(document.body.querySelector('.mde-fullscreen')).toBeNull()
+      expect(document.body.querySelector('.md-editor-stub')).toBe(editor)
+    }
+  })
+
+  it('Esc recolhe sem perder o editor, mesmo no preview', async () => {
+    mountEditor({ modelValue: 'texto', defaultMode: 'preview' })
+    document.body.querySelector<HTMLButtonElement>('button[aria-label="Expand editor"]')!.click()
+    await flush()
+    document.body.querySelector('.mde-fullscreen')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await flush()
     expect(document.body.querySelector('.mde-fullscreen')).toBeNull()
+    expect(document.body.querySelector('.md-editor-stub')).not.toBeNull()
+  })
+})
+
+describe('MarkdownEditor: modos e salvamento', () => {
+  it('troca de modo por v-model e só oferece os modos pedidos', async () => {
+    mountEditor({ modes: ['notion', 'preview'], defaultMode: 'notion' })
+    const labels = wrapper!.findAll('.mde-segmented button').map(b => b.attributes('aria-label'))
+    expect(labels).toEqual(['Notion', 'Preview'])
+    await wrapper!.findAll('button').find(b => b.attributes('aria-label') === 'Preview')!.trigger('click')
+    expect(wrapper!.emitted('update:mode')!.at(-1)).toEqual(['preview'])
+  })
+
+  it('salva pelo botão e avisa o status', async () => {
+    const onSave = vi.fn()
+    mountEditor({ onSave, documentId: 'a', draft: false, 'onUpdate:modelValue': (v: string) => wrapper!.setProps({ modelValue: v }) } as never)
+    ;(wrapper!.vm as unknown as { setValue: (v: string) => void }).setValue('novo')
+    await wrapper!.vm.$nextTick()
+    await wrapper!.find('.mde-status-save').trigger('click')
+    await flush()
+    expect(onSave).toHaveBeenCalledWith('novo', { reason: 'manual', documentId: 'a' })
+    expect(wrapper!.emitted('save-status')!.flat()).toEqual(['dirty', 'saving', 'saved'])
   })
 })

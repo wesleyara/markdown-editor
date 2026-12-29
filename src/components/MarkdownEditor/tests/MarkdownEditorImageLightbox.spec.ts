@@ -39,7 +39,7 @@ describe('MarkdownEditorImageLightbox', () => {
   it('fecha pelo botão', async () => {
     await mountOpen()
     action('Close').click()
-    await wrapper!.vm.$nextTick()
+    await new Promise(resolve => setTimeout(resolve, 20))
     expect(image()).toBeNull()
   })
 
@@ -47,7 +47,7 @@ describe('MarkdownEditorImageLightbox', () => {
     await mountOpen()
     const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })
     window.dispatchEvent(event)
-    await wrapper!.vm.$nextTick()
+    await new Promise(resolve => setTimeout(resolve, 20))
 
     expect(event.defaultPrevented).toBe(true)
     expect(image()).toBeNull()

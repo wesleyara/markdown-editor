@@ -1,33 +1,38 @@
-import { AlertTriangle, Info, Lightbulb, MessageSquareWarning, OctagonAlert } from '@lucide/vue'
 import type { Component } from 'vue'
-import { defineToolbarPlugin } from '../utils/toolbar'
-import type { ToolbarMenuItem } from '../models/markdown-toolbar.models'
-import type { CalloutType } from '../models/markdown-editor-plugins.models'
-import { wrap } from './helpers'
 
-const defaults: Record<CalloutType, { label: string, icon: Component }> = {
-  note: { label: 'Nota', icon: Info },
-  tip: { label: 'Dica', icon: Lightbulb },
-  warning: { label: 'Atenção', icon: AlertTriangle },
-  danger: { label: 'Perigo', icon: OctagonAlert }
+import { AlertTriangle, Info, Lightbulb, MessageSquareWarning, OctagonAlert } from '@lucide/vue'
+
+import type { CalloutType } from '../models/markdown-editor-plugins.models'
+import type { ToolbarMenuItem } from '../models/markdown-toolbar.models'
+
+import { defineToolbarPlugin } from '../utils/toolbar'
+import { calloutInfo } from './containers'
+import { insertBlock } from './helpers'
+
+const icons: Record<CalloutType, Component> = {
+  info: Info,
+  tip: Lightbulb,
+  warn: AlertTriangle,
+  danger: OctagonAlert
 }
 
 /**
- * Exemplo de **dropdown próprio**. Insere blocos de admonition, sintaxe que o md-editor-v3
- * renderiza nativamente:
+ * Dropdown de blocos de destaque. Insere a sintaxe `:::tipo`, renderizada por
+ * `plugins/containers.ts` (a sintaxe `!!! tipo` dos documentos antigos continua sendo lida):
  *
- *     !!! warning Título
+ *     :::warn Título
  *     conteúdo
- *     !!!
+ *     :::
  */
 export function calloutsPlugin(options: { types?: CalloutType[] } = {}) {
-  const types = options.types ?? ['note', 'tip', 'warning', 'danger']
+  const types = options.types ?? ['info', 'warn', 'tip', 'danger']
 
   const items: ToolbarMenuItem[] = types.map(type => ({
     key: type,
-    label: defaults[type].label,
-    icon: defaults[type].icon,
-    onSelect: ({ insert }) => insert(wrap(`\n!!! ${type} ${defaults[type].label}\n`, '\n!!!\n', 'conteúdo'))
+    label: language => calloutInfo(type, language).title,
+    icon: icons[type],
+    keywords: ['callout', 'alerta', 'alert', 'aviso', 'destaque', type],
+    onSelect: ctx => insertBlock(ctx, `:::${type} ${calloutInfo(type, ctx.getLanguage()).title}\n`, '', '\n:::')
   }))
 
   return defineToolbarPlugin({

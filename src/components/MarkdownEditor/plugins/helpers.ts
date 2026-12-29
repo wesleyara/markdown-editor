@@ -1,4 +1,6 @@
-import type { InsertGenerator } from '../models/markdown-toolbar.models'
+import type { InsertGenerator, ToolbarContext } from '../models/markdown-toolbar.models'
+
+import { insertBlockSpec } from '../core/formatting'
 
 /** Insere `before + (seleção ou placeholder) + after` e deixa o miolo selecionado. */
 export function wrap(before: string, after: string, placeholder: string): InsertGenerator {
@@ -21,4 +23,16 @@ export function text(value: string): InsertGenerator {
 /** Garante que um bloco comece numa linha própria. */
 export function block(value: string): string {
   return `\n${value}\n`
+}
+
+/** Insere um bloco em linha própria, com linhas em branco em volta quando preciso. `select` fica
+ * selecionado; vazio, o cursor para ali. */
+export function insertBlock(ctx: ToolbarContext, before: string, select = '', after = '') {
+  const view = ctx.getView()
+  if (!view) {
+    ctx.insert(() => ({ targetValue: block(before + select + after), select: false }))
+    return
+  }
+  view.dispatch(insertBlockSpec(view.state, before, select, after))
+  view.focus()
 }

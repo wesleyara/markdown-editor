@@ -4,8 +4,9 @@ A toolbar é montada em grupos separados por divisórias:
 [slot toolbar-start] [B I U S] | [H ▾] | [• 1. ☐] | [+ Insert ▾] | [toolbarButtons] | [⋯ ▾ plugins] [slot toolbar-end]
 ```
 
-Existem cinco pontos de extensão, e eles podem ser combinados. Para mudar **onde** cada coisa
-aparece (menu ⋯ ou toolbar, ordem, agrupamentos), veja a seção 9.
+Os pontos de extensão abaixo podem ser combinados. Tudo o que um plugin põe na toolbar ou no menu
+"Inserir" aparece também no menu `/` e na paleta de comandos, sem configuração. Para mudar **onde**
+cada coisa aparece, veja a seção 9.
 
 | Quero… | Use | Onde entra |
 | --- | --- | --- |
@@ -13,6 +14,7 @@ aparece (menu ⋯ ou toolbar, ordem, agrupamentos), veja a seção 9.
 | um item nos menus nativos | props `insert-menu-items` / `heading-menu-items` | fim do menu |
 | esconder ferramentas nativas | prop `hide-tools` | — |
 | markup livre (select, contador…) | slots `toolbar-start` / `toolbar-end` | início / fim da toolbar |
+| um comando com atalho | prop `commands` | paleta e teclado |
 | reaproveitar tudo isso em vários editores | **plugin** + prop `plugins` | menu "More tools" (⋯) |
 
 ## 1. Entenda o `InsertGenerator`
@@ -62,8 +64,8 @@ const toolbarButtons: ToolbarButton[] = [
 Com `group: 'format'` ou `group: 'lists'`, o botão entra no fim desse grupo nativo em vez de
 ganhar um grupo próprio (ver seção 9).
 
-O `onClick` recebe o `ToolbarContext`: `insert(generator)`, `getValue()`, `setValue(valor)` e
-`focus()`. Ele pode ser `async`, por exemplo para abrir um modal seu e inserir o resultado.
+O `onClick` recebe o `ToolbarContext`: `insert(generator)`, `getValue()`, `setValue(valor)`,
+`focus()`, `getView()` (o CodeMirror), `getMode()`, `setMode(modo)`, `runCommand(id)` e `save()`. Ele pode ser `async`, por exemplo para abrir um modal seu e inserir o resultado.
 
 ## 3. Dropdown: troque `onClick` por `items`
 
@@ -139,15 +141,41 @@ função que recebe opções e devolve `defineToolbarPlugin({...})`. O exemplo a
 {{TASKS_PLUGIN}}
 ```
 
+Todos os campos são opcionais, menos o `name`:
+
+| Campo | Para quê |
+| --- | --- |
+| `buttons` | botões e dropdowns da toolbar |
+| `insertMenuItems`, `headingMenuItems` | fim dos menus nativos |
+| `hideTools` | ferramentas nativas que o plugin substitui |
+| `placement` | `menu` (⋯) ou `toolbar`; ver seção 9 |
+| `slashItems` | itens só do menu `/` |
+| `commands` | comandos da paleta, com `keys` opcional (`'Mod-Alt-t'`) |
+| `blockEditors` | editor visual ao clicar num bloco renderizado (`Table`, `Diagram`, `BlockMath`…) |
+| `markdownIt` | regras de renderização, no preview, durante a edição e no `MarkdownView` |
+| `extensions` | extensões do CodeMirror |
+
+Textos podem ser fixos ou por idioma: `title: bilingual('Tarefa', 'Task')`. Em `insertMenuItems`,
+`keywords` acrescenta termos à busca do `/`.
+
 ```ts
-interface ToolbarPlugin {
-  name: string                          // único; isola as keys internas
-  buttons?: ToolbarEntry[]              // botões (onClick) e/ou dropdowns (items)
-  insertMenuItems?: ToolbarMenuItem[]   // fim do menu "Insert"
-  headingMenuItems?: ToolbarMenuItem[]  // fim do menu "Heading"
-  hideTools?: BuiltinTool[]             // somam-se aos da prop hide-tools
-  placement?: 'menu' | 'toolbar'        // onde ficam os buttons; ver seção 9
-}
+import { bilingual, defineEditorPlugin } from './components/MarkdownEditor'
+
+export const timerPlugin = () => defineEditorPlugin({
+  name: 'timer',
+  commands: [{
+    id: 'timer.now',
+    title: bilingual('Inserir hora', 'Insert time'),
+    keys: 'Mod-Alt-t',
+    run: ({ insert }) => insert(() => ({ targetValue: new Date().toLocaleTimeString() }))
+  }],
+  slashItems: [{
+    key: 'now',
+    label: bilingual('Hora atual', 'Current time'),
+    keywords: ['relogio', 'clock'],
+    onSelect: ctx => ctx.runCommand('timer.now')
+  }]
+})
 ```
 
 ## 8. Adicionando o plugin ao editor
@@ -260,51 +288,3 @@ no grupo correspondente, em `groups` (`MarkdownEditor.vue`).
 - Os grupos de plugins com `placement: 'toolbar'` vêm antes do menu ⋯.
 - Dentro do menu, um botão do plugin vira um item e um dropdown vira um submenu, usando o `title`
   como rótulo. Para mudar o texto que aparece no menu, mude o `title` da entrada.
-
-### Título e ícone do menu ⋯, e os grupos nativos
-
-Ficam no `computed` **`groups`** de `src/components/MarkdownEditor/components/MarkdownEditor.vue`.
-Cada array interno de `all` é um grupo da toolbar (separado por divisória), na ordem em que
-aparece:
-
-```ts
-const all: MarkdownEditorToolbarEntry[][] = [
-  visible([button('bold', ...), ...]).concat(entriesInGroup('format')),    // B I U S + group 'format'
-  visible([{ kind: 'menu', key: 'headings', ... }]),              // H ▾
-  visible([button('unorderedList', ...), ...]).concat(entriesInGroup('lists')), // • 1. ☐ + group 'lists'
-  visible([{ kind: 'menu', key: 'insert', ... }]),                // + Insert ▾
-  ungrouped(props.toolbarButtons).map(e => customEntry(e)),       // toolbar-buttons
-  ...pluginsIn('toolbar').map(...),                               // plugins inline
-  [{ kind: 'menu', key: 'plugins', title: 'More tools', icon: Ellipsis, items: ... }] // menu ⋯
-]
-```
-
-- **Título/ícone do menu ⋯:** troque `title` e `icon` da entrada `key: 'plugins'`.
-- **Reordenar grupos nativos:** mude a posição dos arrays.
-- **Transformar botões nativos num dropdown** (ex.: as listas):
-
-  ```ts
-  visible<MarkdownEditorToolbarEntry>([{
-    kind: 'menu', key: 'lists', title: 'Lists', icon: List,
-    items: visible([
-      builtinItem('unorderedList', 'Bulleted list', List, md.unorderedList),
-      builtinItem('orderedList', 'Numbered list', ListOrdered, md.orderedList),
-      builtinItem('task', 'Task list', ListTodo, md.task)
-    ])
-  }]),
-  ```
-
-  Se criar uma chave nova (como `'lists'`), adicione-a ao tipo `BuiltinTool` em
-  `models/markdown-toolbar.models.ts` para ela funcionar no `hide-tools`.
-
-Menus sem itens visíveis e grupos vazios somem sozinhos, então esconder tudo de um grupo não deixa
-divisória sobrando.
-
-### Visual dos menus
-
-Em `styles/markdown-editor.css`:
-
-- `.mde-menu`: menu e submenu (largura mínima, sombra, borda);
-- `.mde-submenu`: posição do submenu (à direita do item) e `max-height` com rolagem;
-- `.mde-menu-item-chevron`: a seta › dos itens com submenu;
-- tokens `--mde-*` em `.mde-root` para cores, raio e `z-index`.

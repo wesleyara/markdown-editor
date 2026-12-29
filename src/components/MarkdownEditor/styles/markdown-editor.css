@@ -1,34 +1,30 @@
-/* Tokens visuais do editor. Sobrescreva no seu app para casar com o seu design system, ex.:
- *   .mde-root { --mde-radius: 4px; --mde-accent: #16a34a; } */
+/* Estrutura e componentes. Cores, fontes e raios vêm dos tokens em `themes.css`. */
 .mde-root {
-  --mde-bg: #ffffff;
-  --mde-bg-elevated: #f4f4f5;
-  --mde-bg-hover: #e4e4e7;
-  --mde-border: #e4e4e7;
-  --mde-text: #18181b;
-  --mde-text-muted: #71717a;
-  --mde-active-bg: #18181b;
-  --mde-active-text: #ffffff;
-  --mde-accent: #16a34a;
-  --mde-radius: 6px;
-  --mde-font: inherit;
-  --mde-z: 1000;
-
+  position: relative;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   font-family: var(--mde-font);
   color: var(--mde-text);
 }
 
-.mde-root.mde-dark {
-  --mde-bg: #18181b;
-  --mde-bg-elevated: #27272a;
-  --mde-bg-hover: #3f3f46;
-  --mde-border: #3f3f46;
-  --mde-text: #fafafa;
-  --mde-text-muted: #a1a1aa;
-  --mde-active-bg: #fafafa;
-  --mde-active-text: #18181b;
+/* O md-editor pinta com as variáveis dele: aponta todas para os tokens do tema. */
+.mde-root .md-editor,
+.mde-view .md-editor {
+  --md-color: var(--mde-text);
+  --md-bk-color: var(--mde-bg);
+  --md-hover-color: var(--mde-text);
+  --md-border-color: var(--mde-border);
+  --md-border-hover-color: var(--mde-border);
+  --md-border-active-color: var(--mde-border);
+  --md-scrollbar-bg-color: transparent;
+  --md-scrollbar-thumb-color: color-mix(in srgb, var(--mde-text) 18%, transparent);
+  --md-scrollbar-thumb-hover-color: color-mix(in srgb, var(--mde-text) 30%, transparent);
+  --md-scrollbar-thumb-active-color: color-mix(in srgb, var(--mde-text) 36%, transparent);
+}
+
+.mde-view .md-editor {
+  background: transparent;
 }
 
 .mde-root *,
@@ -37,29 +33,56 @@
   box-sizing: border-box;
 }
 
+/* Apps costumam fixar `font-family` direto em p, div, span, h1… (seletores de elemento), o que
+ * venceria a herança. Aqui tudo herda: a raiz usa `--mde-font`, o preview `--mde-prose-font` e o
+ * código `--mde-mono` (regras mais específicas abaixo). */
+.mde-root *,
+.mde-view * {
+  font-family: inherit;
+}
+
 /* ---------- toolbar ---------- */
 .mde-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 4px 6px;
+  padding: 5px 6px;
   border: 1px solid var(--mde-border);
   border-top-left-radius: var(--mde-radius);
   border-top-right-radius: var(--mde-radius);
-  background: color-mix(in srgb, var(--mde-bg-elevated) 60%, transparent);
+  background: var(--mde-bg-elevated);
 }
 
 .mde-toolbar-group {
   display: flex;
-  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1;
   align-items: center;
   gap: 2px;
 }
 
-.mde-toolbar-group--end {
+.mde-toolbar-group > * {
   flex-shrink: 0;
-  flex-wrap: nowrap;
+}
+
+.mde-toolbar-group--end {
+  flex: none;
+  margin-left: auto;
+}
+
+/* sem largura para tudo: somem os rótulos e, no último caso, a barra quebra linha */
+.mde-toolbar--compact .mde-btn-label {
+  display: none;
+}
+
+.mde-toolbar--wrap,
+.mde-toolbar--wrap .mde-toolbar-group {
+  flex-wrap: wrap;
+}
+
+.mde-toolbar--wrap > .mde-toolbar-group:not(.mde-toolbar-group--end) {
+  flex-basis: 100%;
 }
 
 .mde-divider {
@@ -82,10 +105,10 @@
 .mde-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 24px;
-  min-width: 24px;
-  padding: 0 5px;
+  gap: 5px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
   border: 0;
   border-radius: var(--mde-radius);
   background: transparent;
@@ -96,6 +119,28 @@
   line-height: 1;
   cursor: pointer;
   justify-content: center;
+  white-space: nowrap;
+  transition: background-color 120ms, color 120ms;
+}
+
+.mde-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mde-btn:disabled:hover {
+  background: transparent;
+}
+
+/* alternadores ligados (markdown puro, sumário) */
+.mde-btn--on,
+.mde-btn--on:hover {
+  background: color-mix(in srgb, var(--mde-accent) 14%, transparent);
+  color: var(--mde-accent);
+}
+
+.mde-btn--accent {
+  color: var(--mde-accent);
 }
 
 .mde-btn:hover {
@@ -109,8 +154,31 @@
 
 .mde-btn--active,
 .mde-btn--active:hover {
-  background: var(--mde-active-bg);
-  color: var(--mde-active-text);
+  background: var(--mde-bg);
+  color: var(--mde-text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+
+/* seletor de modo */
+.mde-segmented {
+  display: inline-flex;
+  gap: 2px;
+  margin: 0 2px;
+  padding: 2px;
+  border-radius: var(--mde-radius);
+  background: var(--mde-bg-hover);
+}
+
+.mde-segmented .mde-btn {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: calc(var(--mde-radius) - 2px);
+  color: var(--mde-text-muted);
+}
+
+.mde-segmented .mde-btn:hover,
+.mde-segmented .mde-btn--active {
+  color: var(--mde-text);
 }
 
 .mde-btn--soft {
@@ -125,8 +193,8 @@
 }
 
 .mde-icon {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
 }
 
@@ -153,7 +221,7 @@
   border: 1px solid var(--mde-border);
   border-radius: var(--mde-radius);
   background: var(--mde-bg);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  box-shadow: var(--mde-shadow);
 }
 
 .mde-menu-item {
@@ -169,6 +237,7 @@
   font: inherit;
   font-size: 13px;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -202,17 +271,33 @@
 }
 
 /* ---------- editor / preview ---------- */
-.mde-root .md-editor.mde-surface {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-}
-
-.mde-preview {
-  padding: 8px 12px;
+.mde-body {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
   border: 1px solid var(--mde-border);
   border-top: 0;
+  background: var(--mde-bg);
+}
+
+.mde-body:last-of-type {
   border-bottom-left-radius: var(--mde-radius);
   border-bottom-right-radius: var(--mde-radius);
+}
+
+.mde-surface-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.mde-root .md-editor.mde-surface,
+.mde-root .md-editor.mde-preview {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--mde-bg);
 }
 
 /* O md-editor-v3 aplica `overflow: visible` direto na raiz do MdPreview (mesma especificidade da
@@ -233,35 +318,102 @@
   z-index: var(--mde-z);
   display: flex;
   flex-direction: column;
-  padding: 12px 24px;
+  outline: none;
   background: var(--mde-bg);
   color: var(--mde-text);
 }
 
-.mde-fullscreen > .mde-root {
+/* `height="100%"` (ou tela cheia): a raiz ocupa o pai inteiro e o corpo fica com o espaço que sobra
+ * entre a toolbar e a barra de status. */
+.mde-fill {
   flex: 1;
+  height: 100%;
   min-height: 0;
+}
+
+.mde-fill > .mde-body {
+  flex: 1;
+  height: auto !important;
+}
+
+.mde-expanded > .mde-toolbar {
+  border-top: 0;
+  border-inline: 0;
+  border-radius: 0;
+}
+
+.mde-expanded > :is(.mde-body, .mde-status, .mde-banner) {
+  border-inline: 0;
+  border-radius: 0;
+}
+
+.mde-fullscreen-target {
   display: flex;
-  flex-direction: column;
-}
-
-.mde-expanded > .md-editor,
-.mde-expanded > .mde-preview {
   flex: 1;
+  flex-direction: column;
   min-height: 0;
 }
 
-/* A caixa ocupa a largura toda; o texto fica numa coluna legível. */
-.mde-expanded .cm-content,
-.mde-expanded .md-editor-preview {
-  width: 100%;
-  max-width: 64rem;
-  margin-inline: auto !important;
-}
-
+/* Mobile: toolbar enxuta. Os botões ficam só com ícone e o seletor Editor/Preview desce para uma
+ * linha própria alinhada à direita, em vez de espremer os botões em 4 linhas. */
 @media (max-width: 640px) {
-  .mde-fullscreen {
-    padding: 8px 16px;
+  .mde-status-optional {
+    display: none;
+  }
+
+  .mde-toolbar {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+
+  .mde-toolbar > .mde-toolbar-group:not(.mde-toolbar-group--end) {
+    flex: 1 1 100%;
+    gap: 0;
+  }
+
+  .mde-toolbar-group--end {
+    margin-left: auto;
+  }
+
+  .mde-toolbar .mde-divider {
+    display: none;
+  }
+
+  .mde-btn-label,
+  .mde-toolbar-group:not(.mde-toolbar-group--end) .mde-btn > .mde-icon--sm {
+    display: none;
+  }
+
+  /* Menus ancorados à toolbar (largura toda), em vez do botão: senão o menu passa da borda da tela.
+   * Submenus abrem embaixo do item, em vez de ao lado. */
+  .mde-toolbar {
+    position: relative;
+  }
+
+  .mde-toolbar .mde-dropdown {
+    position: static;
+  }
+
+  .mde-toolbar .mde-menu {
+    left: 0;
+    right: 0;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+
+  .mde-toolbar .mde-menu .mde-submenu {
+    position: static;
+    max-height: none;
+    margin: 2px 0 2px 12px;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .mde-toolbar .mde-btn {
+    min-width: 26px;
+    height: 28px;
+    padding: 0 3px;
   }
 }
 
@@ -309,32 +461,78 @@
 /* ---------- admonitions (`!!! note Título … !!!`) ----------
  * O md-editor-v3 gera `.md-editor-admonition.md-editor-admonition-<tipo>` mas não traz estilo para
  * eles. Usado pelo `calloutsPlugin`; qualquer outro tipo cai no visual de "note". */
-.md-editor-preview .md-editor-admonition {
-  --mde-adm: #2563eb;
+/* Mesmas medidas do callout em edição (`.mde-lp-callout`), para nada mudar ao trocar de modo. */
+:is(.mde-root, .mde-view) .md-editor .md-editor-preview .md-editor-admonition {
   margin: 1em 0;
-  padding: 8px 14px;
-  border-left: 4px solid var(--mde-adm);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--mde-adm) 9%, transparent);
+  padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--mde-adm, var(--mde-info)) 28%, transparent);
+  border-radius: var(--mde-radius);
+  background: color-mix(in srgb, var(--mde-adm, var(--mde-info)) 8%, transparent);
+  color: inherit;
+  font-size: inherit;
 }
 
-.md-editor-preview .md-editor-admonition > :last-child {
-  margin-bottom: 0;
+/* `#_` só dá peso ao seletor, para vencer as margens de parágrafo de cada tema */
+:is(.mde-root, .mde-view) .md-editor .md-editor-preview .md-editor-admonition > :is(*, #_) {
+  margin-block: 0;
 }
 
-.md-editor-preview .md-editor-admonition-title {
-  margin: 0 0 4px;
-  font-weight: 700;
-  color: var(--mde-adm);
+:is(.mde-root, .mde-view) .md-editor .md-editor-preview .md-editor-admonition > * + :not(.md-editor-admonition-title, .md-editor-admonition-title + *, #_) {
+  margin-top: 0.8em;
 }
 
-.md-editor-preview .md-editor-admonition-tip { --mde-adm: #16a34a; }
+:is(.mde-root, .mde-view) .md-editor .md-editor-preview .md-editor-admonition > .md-editor-admonition-title {
+  color: var(--mde-adm, var(--mde-info));
+  font-weight: 600;
+}
+
+.md-editor-preview .md-editor-admonition-tip { --mde-adm: var(--mde-tip); }
 .md-editor-preview .md-editor-admonition-warning,
-.md-editor-preview .md-editor-admonition-caution { --mde-adm: #d97706; }
+.md-editor-preview .md-editor-admonition-warn,
+.md-editor-preview .md-editor-admonition-caution { --mde-adm: var(--mde-warn); }
 .md-editor-preview .md-editor-admonition-danger,
-.md-editor-preview .md-editor-admonition-error { --mde-adm: #dc2626; }
+.md-editor-preview .md-editor-admonition-error { --mde-adm: var(--mde-danger); }
 
-/* ---------- diálogos (editor de tabela, exportar PDF) ---------- */
+/* ---------- seletor de emojis ---------- */
+.mde-emoji-dialog { width: 420px; height: 420px; }
+.mde-emoji-dialog .mde-emoji-search { flex: none; width: 150px; }
+.mde-emoji-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 6px 10px 0;
+  border-bottom: 1px solid var(--mde-border);
+  overflow-x: hidden;
+  flex-wrap: wrap;
+}
+.mde-emoji-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.mde-emoji-tab:hover { opacity: 1; }
+.mde-emoji-tab.is-active { border-bottom-color: var(--mde-active-bg); font-weight: 600; opacity: 1; }
+.mde-emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 2px; }
+.mde-emoji-item {
+  height: 38px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+.mde-emoji-item:hover, .mde-emoji-item:focus-visible { background: var(--mde-hover-bg, rgb(127 127 127 / 0.18)); }
+.mde-emoji-empty { margin: 24px 0; text-align: center; font-size: 13px; opacity: 0.6; }
+
+/* ---------- diálogos (editor de tabela) ---------- */
 .mde-overlay {
   position: fixed;
   inset: 0;
@@ -409,8 +607,8 @@
 
 .mde-btn--primary,
 .mde-btn--primary:hover {
-  background: var(--mde-active-bg);
-  color: var(--mde-active-text);
+  background: var(--mde-accent);
+  color: var(--mde-accent-text);
 }
 
 .mde-counters {
@@ -481,32 +679,883 @@
   font-weight: 600;
 }
 
-.mde-pdf-content .md-editor-code pre code .md-editor-code-block {
-  text-wrap: wrap;
+/* ---------- preview dos temas próprios ----------
+ * Coluna legível, títulos sem sublinhado, código com fundo suave e cabeçalho discreto (sem as
+ * "bolinhas" de janela do md-editor). */
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview {
+  --md-theme-color: var(--mde-prose-text);
+  --md-theme-link-color: var(--mde-prose-link);
+  --md-theme-link-hover-color: var(--mde-prose-link);
+  --md-theme-border-color: var(--mde-prose-border);
+  --md-theme-border-color-inset: var(--mde-prose-border);
+  --md-theme-bg-color-inset: var(--mde-prose-subtle-bg);
+  --md-theme-color-hover: var(--mde-prose-subtle-bg);
+  --md-theme-table-stripe-color: transparent;
+  --md-theme-code-inline-color: var(--mde-prose-inline-code);
+  --md-theme-code-inline-bg-color: var(--mde-prose-inline-code-bg);
+  --md-theme-code-inline-radius: 4px;
+  --md-theme-code-block-color: var(--mde-prose-heading);
+  --md-theme-code-block-bg-color: var(--mde-prose-code-bg);
+  --md-theme-code-before-bg-color: var(--mde-prose-code-bg);
+  --md-theme-code-block-radius: 10px;
+  --md-theme-quote-border: 3px solid var(--mde-prose-border);
+  --md-theme-quote-bg-color: transparent;
+
+  width: 100%;
+  max-width: calc(var(--mde-content-width) + 64px);
+  margin-inline: auto;
+  padding: 24px 32px 48px;
+  color: var(--mde-prose-text);
+  font-family: var(--mde-prose-font);
+  font-size: 16px;
+  line-height: 1.7;
+  letter-spacing: -0.003em;
+  /* O md-editor usa `word-break: break-all` (corta no meio da palavra). Aqui a quebra é nos espaços;
+   * só uma palavra maior que a linha (ex.: URL longa) é partida. */
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
-/* Impressão: só o diálogo de exportação aparece, sem moldura nem rolagem. */
-@media print {
-  body > *:not(.mde-pdf) {
-    display: none !important;
-  }
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview * {
+  word-break: inherit;
+}
 
-  .mde-pdf,
-  .mde-pdf .mde-dialog,
-  .mde-pdf .mde-dialog-body {
-    position: static !important;
-    display: block !important;
-    width: auto !important;
-    height: auto !important;
-    max-height: none !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    border: 0 !important;
-    background: #fff !important;
-    box-shadow: none !important;
-  }
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview > :first-child {
+  margin-top: 0;
+}
 
-  .mde-pdf .mde-dialog-header {
-    display: none !important;
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.6em 0 0.5em;
+  padding: 0;
+  border: 0;
+  color: var(--mde-prose-heading);
+  font-family: var(--mde-heading-font);
+  font-weight: var(--mde-heading-weight);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview h1 { font-size: 2em; }
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview h2 { font-size: 1.5em; }
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview h3 { font-size: 1.2em; }
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview :is(h4, h5, h6) { font-size: 1em; }
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview :is(h5, h6) { color: var(--mde-prose-muted); }
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview p {
+  margin: 0 0 1em;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview :is(strong, b) {
+  color: var(--mde-prose-heading);
+  font-weight: 600;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview a {
+  display: inline;
+  color: var(--mde-prose-link);
+  line-height: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  border: 0;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview a:hover {
+  text-decoration-color: currentColor;
+  border: 0;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview :is(ul, ol) {
+  margin: 0 0 1em;
+  padding-left: 1.6em;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview li {
+  margin: 0.3em 0;
+  line-height: inherit;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview li::marker {
+  color: var(--mde-prose-muted);
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview li.task-list-item {
+  list-style: none;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview li.task-list-item input[type="checkbox"] {
+  margin: 0 0.5em 0 -1.4em;
+  vertical-align: -1px;
+  accent-color: var(--mde-prose-heading);
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview blockquote {
+  margin: 1.2em 0;
+  padding: 0.1em 0 0.1em 1em;
+  border-left: 3px solid var(--mde-prose-border);
+  background: transparent;
+  color: var(--mde-prose-muted);
+  line-height: inherit;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview hr {
+  height: 0;
+  margin: 2em 0;
+  border: 0;
+  border-top: 1px solid var(--mde-prose-border);
+  background: transparent;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview mark {
+  padding: 0 0.15em;
+  border-radius: 3px;
+  background: var(--mde-prose-mark);
+  color: inherit;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview img {
+  border-radius: 8px;
+}
+
+/* código inline */
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  background: var(--mde-prose-inline-code-bg);
+  color: var(--mde-prose-inline-code);
+  font-family: var(--mde-mono);
+  font-size: 0.85em;
+  line-height: inherit;
+}
+
+/* blocos de código */
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview .md-editor-code {
+  margin: 1.2em 0;
+  overflow: hidden;
+  border: 1px solid var(--mde-prose-table-border);
+  border-radius: 10px;
+  background: var(--mde-prose-code-bg);
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview .md-editor-code .md-editor-code-head {
+  position: static;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--mde-prose-table-border);
+  background: var(--mde-prose-code-head-bg);
+  color: var(--mde-prose-muted);
+  font-family: var(--mde-mono);
+  font-size: 12px;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview details.md-editor-code:not([open]) .md-editor-code-head {
+  border-bottom: 0;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview .md-editor-code .md-editor-code-flag {
+  display: none;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview .md-editor-code .md-editor-code-action {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview .md-editor-code .md-editor-code-action > * {
+  margin: 0;
+  line-height: 34px;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview .md-editor-code .md-editor-code-lang {
+  margin-right: auto;
+  font-family: var(--mde-mono);
+  text-transform: lowercase;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview .md-editor-code .md-editor-copy-button:hover,
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview .md-editor-code .md-editor-collapse-tips:hover {
+  color: var(--mde-prose-heading);
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview .md-editor-code pre code,
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview .md-editor-code pre code.hljs {
+  padding: 14px 16px;
+  border-radius: 0;
+  background: var(--mde-prose-code-bg);
+  font-family: var(--mde-mono);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* tabelas: caixa com borda e cantos arredondados, cabeçalho cinza, linhas separadas por filetes */
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview table {
+  display: table;
+  width: 100%;
+  margin: 1.2em 0;
+  overflow: hidden;
+  border: 1px solid var(--mde-prose-table-border);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 10px;
+  color: var(--mde-prose-table-text);
+  font-size: 0.9375em;
+  line-height: 1.5;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview table tr {
+  border: 0;
+  background: transparent;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview table tr :is(th, td) {
+  padding: 8px 16px;
+  border: 0;
+  text-align: left;
+  /* O md-editor quebra no meio da palavra (`break-all`); aqui só nos espaços. */
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview table th {
+  background: var(--mde-prose-table-head-bg);
+  border-bottom: 1px solid var(--mde-prose-table-head-border);
+  color: var(--mde-prose-table-text);
+  font-weight: 600;
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview table tbody tr + tr td {
+  border-top: 1px solid var(--mde-prose-table-border);
+}
+
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview table tbody tr:hover,
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview table tbody tr:nth-child(n) {
+  background: transparent;
+}
+
+/* ---------- mermaid ----------
+ * Os diagramas usam só o visual do próprio mermaid. As propriedades herdáveis que o tema "claude"
+ * põe no texto (justificado, hifenização, espaçamento entre letras, entrelinha) não podem chegar
+ * aos rótulos dele, que o mermaid mede e posiciona contando com os valores padrão. */
+:is(.mde-root, .mde-view) .md-editor .md-editor-preview .md-editor-mermaid,
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview .md-editor-mermaid :is(p, li, span, div) {
+  letter-spacing: normal;
+  word-break: normal;
+  hyphens: manual;
+  text-align: inherit;
+}
+
+/* rótulo da seta: fundo da página no lugar do cinza translúcido do mermaid */
+.md-editor .md-editor-preview .md-editor-mermaid :is(.labelBkg, .edgeLabel, .edgeLabel p) {
+  background-color: var(--mde-bg) !important;
+}
+
+.md-editor .md-editor-preview .md-editor-mermaid .edgeLabel rect {
+  fill: var(--mde-bg) !important;
+  opacity: 1 !important;
+}
+
+/* ---------- bloco recolhível ---------- */
+.md-editor .md-editor-preview details:not(.md-editor-code)[open] > summary {
+  margin-bottom: 0.5em;
+}
+
+/* ---------- hero (frontmatter no topo, ver plugins/hero.ts) ----------
+ * Vale em qualquer tema do preview; as cores vêm dos tokens do tema "claude" quando ele está ativo. */
+.md-editor .md-editor-preview header.mde-hero {
+  margin: 0 0 2.2em;
+  padding: 0.4em 0 1.6em;
+  border-bottom: 1px solid var(--mde-prose-border, #e4e4e7);
+  text-align: left;
+}
+
+.md-editor .md-editor-preview header.mde-hero div.mde-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.md-editor .md-editor-preview header.mde-hero :is(.mde-hero-status, .mde-hero-version, .mde-hero-tag) {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-family: var(--mde-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.md-editor .md-editor-preview header.mde-hero .mde-hero-status {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.md-editor .md-editor-preview header.mde-hero .mde-hero-status--draft,
+.md-editor .md-editor-preview header.mde-hero .mde-hero-status--other { background: #f4f4f5; color: #52525b; }
+.md-editor .md-editor-preview header.mde-hero .mde-hero-status--review { background: #fef3c7; color: #a16207; }
+.md-editor .md-editor-preview header.mde-hero .mde-hero-status--final { background: #dcfce7; color: #1a8042; }
+
+.md-editor .md-editor-preview header.mde-hero .mde-hero-version {
+  border: 1px solid var(--mde-prose-border, #e4e4e7);
+  color: var(--mde-prose-muted, #71717a);
+}
+
+.md-editor .md-editor-preview header.mde-hero h1.mde-hero-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--mde-prose-heading, inherit);
+  font-size: 2.3em;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-align: left;
+}
+
+.md-editor .md-editor-preview header.mde-hero p.mde-hero-subtitle {
+  margin: 0.55em 0 0;
+  color: var(--mde-prose-muted, #71717a);
+  font-size: 1.2em;
+  line-height: 1.45;
+  text-align: left;
+  hyphens: manual;
+}
+
+.md-editor .md-editor-preview header.mde-hero p.mde-hero-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 1.2em 0 0;
+  color: var(--mde-prose-muted, #71717a);
+  font-family: var(--mde-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.md-editor .md-editor-preview header.mde-hero .mde-hero-dot {
+  margin: 0 0.6em;
+  opacity: 0.6;
+}
+
+.md-editor .md-editor-preview header.mde-hero div.mde-hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.md-editor .md-editor-preview header.mde-hero .mde-hero-tag {
+  background: var(--mde-prose-inline-code-bg, #f4f4f5);
+  color: var(--mde-prose-text, #3f3f46);
+}
+
+.mde-dark .md-editor .md-editor-preview header.mde-hero .mde-hero-status--draft,
+.mde-dark .md-editor .md-editor-preview header.mde-hero .mde-hero-status--other { background: #27272a; color: #d4d4d8; }
+.mde-dark .md-editor .md-editor-preview header.mde-hero .mde-hero-status--review { background: #422006; color: #fcd34d; }
+.mde-dark .md-editor .md-editor-preview header.mde-hero .mde-hero-status--final { background: #052e16; color: #4ade80; }
+
+/* ---------- realce de sintaxe dos temas próprios ----------
+ * Substitui o "atom one" injetado em setup.ts; as cores são as mesmas da área de edição. */
+.mde-styled .md-editor .md-editor-preview .md-editor-code pre code,
+.mde-styled .md-editor .md-editor-preview .md-editor-code pre code .md-editor-code-block,
+.mde-styled .md-editor .md-editor-preview .md-editor-code pre code .hljs {
+  color: var(--mde-syn-text);
+}
+
+.mde-styled .md-editor .md-editor-preview .md-editor-code :is(.hljs-comment, .hljs-quote) {
+  color: var(--mde-syn-comment);
+  font-style: italic;
+}
+
+.mde-styled .md-editor .md-editor-preview .md-editor-code :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-doctag, .hljs-template-tag) {
+  color: var(--mde-syn-keyword);
+}
+
+.mde-styled .md-editor .md-editor-preview .md-editor-code :is(.hljs-string, .hljs-meta .hljs-string, .hljs-char.escape_) {
+  color: var(--mde-syn-string);
+}
+
+.mde-styled .md-editor .md-editor-preview .md-editor-code :is(.hljs-number, .hljs-symbol, .hljs-bullet, .hljs-attr, .hljs-attribute, .hljs-selector-attr, .hljs-selector-pseudo) {
+  color: var(--mde-syn-number);
+}
+
+.mde-styled .md-editor .md-editor-preview .md-editor-code :is(.hljs-title, .hljs-title.function_, .hljs-section) {
+  color: var(--mde-syn-function);
+}
+
+.mde-styled .md-editor .md-editor-preview .md-editor-code :is(.hljs-type, .hljs-title.class_, .hljs-title.class_.inherited__, .hljs-built_in) {
+  color: var(--mde-syn-type);
+}
+
+.mde-styled .md-editor .md-editor-preview .md-editor-code :is(.hljs-variable, .hljs-template-variable, .hljs-params, .hljs-property) {
+  color: var(--mde-syn-variable);
+}
+
+.mde-styled .md-editor .md-editor-preview .md-editor-code :is(.hljs-name, .hljs-tag, .hljs-selector-id, .hljs-selector-class) {
+  color: var(--mde-syn-tag);
+}
+
+.mde-styled .md-editor .md-editor-preview .md-editor-code .hljs-regexp {
+  color: var(--mde-syn-regexp);
+}
+
+.mde-styled .md-editor .md-editor-preview .md-editor-code :is(.hljs-meta, .hljs-meta .hljs-keyword) {
+  color: var(--mde-syn-meta);
+}
+
+.mde-styled .md-editor .md-editor-preview .md-editor-code .hljs-addition {
+  background: var(--mde-syn-added-bg);
+  color: var(--mde-syn-added);
+}
+
+.mde-styled .md-editor .md-editor-preview .md-editor-code .hljs-deletion {
+  background: var(--mde-syn-removed-bg);
+  color: var(--mde-syn-removed);
+}
+
+.mde-styled .md-editor .md-editor-preview .md-editor-code :is(.hljs-emphasis) { font-style: italic; }
+.mde-styled .md-editor .md-editor-preview .md-editor-code :is(.hljs-strong) { font-weight: 600; }
+
+/* título só para leitores de tela */
+.mde-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* referências, ex.: `#123` (plugins/references.ts) — chip discreto, em qualquer tema. */
+.md-editor .md-editor-preview a.mde-ref,
+:is(.mde-root, .mde-view).mde-styled .md-editor .md-editor-preview a.mde-ref {
+  font-family: var(--mde-mono);
+  font-size: 0.9em;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0 0.3em;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* ---------- barra de status ---------- */
+.mde-status {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+  height: 26px;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 1px solid var(--mde-border);
+  border-top: 0;
+  border-bottom-left-radius: var(--mde-radius);
+  border-bottom-right-radius: var(--mde-radius);
+  background: var(--mde-bg-elevated);
+  color: var(--mde-text-muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mde-status-spacer {
+  flex: 1;
+}
+
+.mde-status-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.mde-status-retry {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.mde-status-save:not(:disabled) {
+  cursor: pointer;
+}
+
+.mde-status-save:not(:disabled):hover {
+  background: var(--mde-bg-hover);
+  color: var(--mde-text);
+}
+
+.mde-status-save:focus-visible,
+.mde-outline-item:focus-visible,
+.mde-handle-btn:focus-visible {
+  outline: 2px solid var(--mde-accent);
+  outline-offset: -1px;
+}
+
+.mde-status-save.is-error {
+  color: var(--mde-danger);
+}
+
+.mde-status-dot {
+  width: 7px;
+  height: 7px;
+  margin: 0 2px;
+  border-radius: 50%;
+  background: var(--mde-accent);
+}
+
+.mde-spin {
+  animation: mde-spin 900ms linear infinite;
+}
+
+@keyframes mde-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- aviso de rascunho ---------- */
+.mde-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--mde-border);
+  border-top: 0;
+  background: color-mix(in srgb, var(--mde-accent) 8%, var(--mde-bg));
+  font-size: 13px;
+}
+
+.mde-banner > span {
+  flex: 1;
+  min-width: 180px;
+}
+
+/* ---------- sumário ---------- */
+.mde-outline {
+  display: flex;
+  flex: 0 0 216px;
+  flex-direction: column;
+  gap: 1px;
+  padding: 12px 8px;
+  overflow-y: auto;
+  border-left: 1px solid var(--mde-border);
+}
+
+.mde-outline > .mde-label {
+  padding: 0 10px 6px;
+}
+
+.mde-outline-item {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: calc(var(--mde-radius) - 2px);
+  background: none;
+  color: var(--mde-text-muted);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mde-outline-item:hover {
+  background: var(--mde-bg-hover);
+  color: var(--mde-text);
+}
+
+.mde-outline-item.is-active {
+  color: var(--mde-accent);
+  font-weight: 500;
+}
+
+.mde-outline-empty {
+  margin: 0;
+  padding: 0 10px;
+  color: var(--mde-text-muted);
+  font-size: 12.5px;
+}
+
+@media (max-width: 760px) {
+  .mde-outline {
+    display: none;
+  }
+}
+
+/* ---------- superfícies flutuantes ---------- */
+.mde-popover {
+  position: absolute;
+  z-index: calc(var(--mde-z) + 1);
+  border: 1px solid var(--mde-border);
+  border-radius: var(--mde-radius);
+  background: var(--mde-bg);
+  color: var(--mde-text);
+  box-shadow: var(--mde-shadow);
+}
+
+.mde-slash {
+  display: flex;
+  width: 288px;
+  overflow: hidden;
+}
+
+.mde-slash-list,
+.mde-palette-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.mde-slash-group {
+  padding: 8px 8px 4px;
+  color: var(--mde-text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.mde-slash-item,
+.mde-palette-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: calc(var(--mde-radius) - 2px);
+  font-size: 13.5px;
+  cursor: pointer;
+  scroll-margin: 28px 0;
+}
+
+.mde-slash-item.is-active,
+.mde-palette-item.is-active {
+  background: var(--mde-bg-hover);
+}
+
+.mde-slash-icon {
+  display: grid;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--mde-border);
+  border-radius: calc(var(--mde-radius) - 2px);
+  background: var(--mde-bg);
+  color: var(--mde-text-muted);
+}
+
+.is-active > .mde-slash-icon {
+  color: var(--mde-accent);
+}
+
+.mde-slash-label,
+.mde-palette-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mde-slash-description {
+  color: var(--mde-text-muted);
+  font-size: 11px;
+}
+
+.mde-slash-empty {
+  padding: 14px 10px;
+  color: var(--mde-text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.mde-bubble {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 4px;
+}
+
+/* ---------- dica (tooltip) ---------- */
+.mde-tooltip {
+  position: absolute;
+  z-index: calc(var(--mde-z) + 4);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: calc(var(--mde-radius) - 2px);
+  background: var(--mde-text);
+  color: var(--mde-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--mde-shadow);
+  animation: mde-tooltip-in 100ms ease-out;
+}
+
+.mde-tooltip kbd {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+@keyframes mde-tooltip-in {
+  from { opacity: 0; }
+}
+
+/* ---------- paleta de comandos ---------- */
+.mde-palette-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--mde-z) + 3);
+}
+
+.mde-palette {
+  top: 8px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  width: min(560px, calc(100% - 24px));
+  max-height: min(440px, max(320px, calc(100% - 16px)));
+  overflow: hidden;
+  transform: translateX(-50%);
+}
+
+.mde-palette-input {
+  flex: none;
+  height: 42px;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--mde-border);
+  outline: none;
+  background: transparent;
+  color: var(--mde-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.mde-palette-input::placeholder {
+  color: var(--mde-text-muted);
+}
+
+.mde-palette-item > .mde-icon {
+  color: var(--mde-text-muted);
+}
+
+.mde-kbd {
+  flex: none;
+  padding: 2px 6px;
+  border: 1px solid var(--mde-border);
+  border-radius: 4px;
+  background: var(--mde-bg-elevated);
+  color: var(--mde-text-muted);
+  font-family: var(--mde-font);
+  font-size: 11px;
+}
+
+/* ---------- linguagem do bloco de código ---------- */
+.mde-language {
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  overflow: hidden;
+}
+
+.mde-language .mde-palette-input {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+/* ---------- alça de blocos ---------- */
+.mde-handle {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 24px;
+}
+
+.mde-handle:has([aria-expanded='true']) {
+  z-index: calc(var(--mde-z) + 1);
+}
+
+.mde-handle-btn {
+  display: grid;
+  width: 22px;
+  height: 24px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--mde-text-muted);
+  cursor: pointer;
+}
+
+.mde-handle-btn:hover,
+.mde-handle-btn[aria-expanded='true'] {
+  background: var(--mde-bg-hover);
+  color: var(--mde-text);
+}
+
+.mde-handle-grip {
+  cursor: grab;
+  touch-action: none;
+}
+
+.mde-handle.is-dragging .mde-handle-grip {
+  cursor: grabbing;
+}
+
+.mde-drop-indicator {
+  position: absolute;
+  z-index: 2;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--mde-accent);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mde-root *,
+  .mde-overlay * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

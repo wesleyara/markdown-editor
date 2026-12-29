@@ -1,0 +1,296 @@
+/* Temas do editor. Cada um define os mesmos tokens, em claro e escuro; o resto do CSS só usa tokens.
+ *
+ * Tudo aqui tem especificidade zero (`:where`), então o app sobrescreve com um seletor simples:
+ *   .mde-root { --mde-accent: #16a34a; --mde-radius: 4px; }
+ *
+ * Para criar um tema, defina os tokens em `[data-mde-theme='nome']`. */
+:where(.mde-root, .mde-view) {
+  --mde-sans: 'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mde-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --mde-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --mde-font: var(--mde-sans);
+  --mde-font-size: 14px;
+  --mde-content-width: 46rem;
+  --mde-z: 1000;
+
+  --mde-info: #2563eb;
+  --mde-tip: #15803d;
+  --mde-warn: #b45309;
+  --mde-danger: #dc2626;
+}
+
+:where(.mde-root, .mde-view):where(.mde-dark) {
+  --mde-info: #60a5fa;
+  --mde-tip: #4ade80;
+  --mde-warn: #fbbf24;
+  --mde-danger: #f87171;
+}
+
+/* ---------- editorial: títulos com serifa, texto neutro, destaque em verde-petróleo ---------- */
+:where(.mde-root, .mde-view):where([data-mde-theme='editorial']) {
+  --mde-prose-font: var(--mde-sans);
+  --mde-heading-font: var(--mde-serif);
+  --mde-heading-weight: 600;
+  --mde-radius: 8px;
+
+  --mde-bg: #ffffff;
+  --mde-bg-elevated: #f7f7f5;
+  --mde-bg-hover: #eeeeeb;
+  --mde-border: #e6e5e1;
+  --mde-text: #242321;
+  --mde-text-muted: #6f6d68;
+  --mde-accent: #0f766e;
+  --mde-accent-text: #ffffff;
+  --mde-shadow: 0 1px 2px rgb(20 18 14 / 0.05), 0 12px 32px rgb(20 18 14 / 0.12);
+
+  --mde-prose-text: #33312e;
+  --mde-prose-heading: #181715;
+  --mde-prose-muted: #6f6d68;
+  --mde-prose-border: #e6e5e1;
+  --mde-prose-subtle-bg: #f7f7f5;
+  --mde-prose-link: #0f766e;
+  --mde-prose-inline-code: #9f1239;
+  --mde-prose-inline-code-bg: #f4f3f0;
+  --mde-prose-code-bg: #faf9f7;
+  --mde-prose-code-head-bg: #f4f3f0;
+  --mde-prose-mark: #fdecb2;
+
+  --mde-syn-text: #2b2a27;
+  --mde-syn-comment: #77746c;
+  --mde-syn-keyword: #a21caf;
+  --mde-syn-string: #15703c;
+  --mde-syn-number: #b45309;
+  --mde-syn-function: #1d4ed8;
+  --mde-syn-type: #0f766e;
+  --mde-syn-variable: #2b2a27;
+  --mde-syn-tag: #be123c;
+  --mde-syn-regexp: #0e7490;
+  --mde-syn-meta: #6d28d9;
+  --mde-syn-added: #116329;
+  --mde-syn-added-bg: #dcf7e3;
+  --mde-syn-removed: #82071e;
+  --mde-syn-removed-bg: #ffe9e9;
+}
+
+:where(.mde-root, .mde-view):where([data-mde-theme='editorial']):where(.mde-dark) {
+  --mde-bg: #191918;
+  --mde-bg-elevated: #232322;
+  --mde-bg-hover: #30302e;
+  --mde-border: #353432;
+  --mde-text: #edecea;
+  --mde-text-muted: #a3a09a;
+  --mde-accent: #5eead4;
+  --mde-accent-text: #10201d;
+  --mde-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px rgb(0 0 0 / 0.5);
+
+  --mde-prose-text: #d6d4d0;
+  --mde-prose-heading: #f6f5f3;
+  --mde-prose-muted: #a3a09a;
+  --mde-prose-border: #353432;
+  --mde-prose-subtle-bg: #232322;
+  --mde-prose-link: #5eead4;
+  --mde-prose-inline-code: #fda4af;
+  --mde-prose-inline-code-bg: #2a2a28;
+  --mde-prose-code-bg: #1f1f1e;
+  --mde-prose-code-head-bg: #262625;
+  --mde-prose-mark: #5b4a14;
+
+  --mde-syn-text: #e4e2de;
+  --mde-syn-comment: #8f8c85;
+  --mde-syn-keyword: #f0abfc;
+  --mde-syn-string: #86efac;
+  --mde-syn-number: #fdba74;
+  --mde-syn-function: #93c5fd;
+  --mde-syn-type: #5eead4;
+  --mde-syn-variable: #e4e2de;
+  --mde-syn-tag: #fda4af;
+  --mde-syn-regexp: #67e8f9;
+  --mde-syn-meta: #c4b5fd;
+  --mde-syn-added: #aff5b4;
+  --mde-syn-added-bg: #033a16;
+  --mde-syn-removed: #ffdcd7;
+  --mde-syn-removed-bg: #67060c;
+}
+
+/* ---------- claude: papel quente, texto com serifa, destaque terracota ---------- */
+:where(.mde-root, .mde-view):where([data-mde-theme='claude']) {
+  --mde-prose-font: 'Anthropic Serif', var(--mde-serif);
+  --mde-heading-font: 'Anthropic Serif', var(--mde-serif);
+  --mde-heading-weight: 600;
+  --mde-radius: 8px;
+
+  --mde-bg: #fdfcf9;
+  --mde-bg-elevated: #f5f4ed;
+  --mde-bg-hover: #ebe9df;
+  --mde-border: #e3e0d4;
+  --mde-text: #2b2a26;
+  --mde-text-muted: #716f67;
+  --mde-accent: #b4532f;
+  --mde-accent-text: #ffffff;
+  --mde-shadow: 0 1px 2px rgb(60 48 24 / 0.06), 0 12px 32px rgb(60 48 24 / 0.14);
+
+  --mde-prose-text: #3d3d3a;
+  --mde-prose-heading: #141413;
+  --mde-prose-muted: #716f67;
+  --mde-prose-border: #e3e0d4;
+  --mde-prose-subtle-bg: #f5f4ed;
+  --mde-prose-link: #2c63c9;
+  --mde-prose-inline-code: #1a7a40;
+  --mde-prose-inline-code-bg: #f1efe6;
+  --mde-prose-code-bg: #f8f7f1;
+  --mde-prose-code-head-bg: #f1efe6;
+  --mde-prose-mark: #fcefc7;
+
+  --mde-syn-text: #1f2328;
+  --mde-syn-comment: #6b7078;
+  --mde-syn-keyword: #cf222e;
+  --mde-syn-string: #0a3069;
+  --mde-syn-number: #0550ae;
+  --mde-syn-function: #8250df;
+  --mde-syn-type: #953800;
+  --mde-syn-variable: #24292f;
+  --mde-syn-tag: #116329;
+  --mde-syn-regexp: #116329;
+  --mde-syn-meta: #6639ba;
+  --mde-syn-added: #116329;
+  --mde-syn-added-bg: #dafbe1;
+  --mde-syn-removed: #82071e;
+  --mde-syn-removed-bg: #ffebe9;
+}
+
+:where(.mde-root, .mde-view):where([data-mde-theme='claude']):where(.mde-dark) {
+  --mde-bg: #262624;
+  --mde-bg-elevated: #30302d;
+  --mde-bg-hover: #3d3d39;
+  --mde-border: #41413b;
+  --mde-text: #f0eee6;
+  --mde-text-muted: #a8a59b;
+  --mde-accent: #e08a66;
+  --mde-accent-text: #26160f;
+  --mde-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px rgb(0 0 0 / 0.45);
+
+  --mde-prose-text: #cfcdc3;
+  --mde-prose-heading: #faf9f5;
+  --mde-prose-muted: #a8a59b;
+  --mde-prose-border: #41413b;
+  --mde-prose-subtle-bg: #30302d;
+  --mde-prose-link: #8ab2f7;
+  --mde-prose-inline-code: #6ee79a;
+  --mde-prose-inline-code-bg: #343431;
+  --mde-prose-code-bg: #1f1f1d;
+  --mde-prose-code-head-bg: #2b2b28;
+  --mde-prose-mark: #5c4a17;
+
+  --mde-syn-text: #e6edf3;
+  --mde-syn-comment: #8b949e;
+  --mde-syn-keyword: #ff7b72;
+  --mde-syn-string: #a5d6ff;
+  --mde-syn-number: #79c0ff;
+  --mde-syn-function: #d2a8ff;
+  --mde-syn-type: #ffa657;
+  --mde-syn-variable: #e6edf3;
+  --mde-syn-tag: #7ee787;
+  --mde-syn-regexp: #7ee787;
+  --mde-syn-meta: #d2a8ff;
+  --mde-syn-added: #aff5b4;
+  --mde-syn-added-bg: #033a16;
+  --mde-syn-removed: #ffdcd7;
+  --mde-syn-removed-bg: #67060c;
+}
+
+/* ---------- vscode: denso e técnico, paletas Light+ e Dark+ ---------- */
+:where(.mde-root, .mde-view):where([data-mde-theme='vscode']) {
+  --mde-prose-font: var(--mde-sans);
+  --mde-heading-font: var(--mde-sans);
+  --mde-heading-weight: 600;
+  --mde-radius: 4px;
+
+  --mde-bg: #ffffff;
+  --mde-bg-elevated: #f8f8f8;
+  --mde-bg-hover: #ececec;
+  --mde-border: #e0e0e0;
+  --mde-text: #3b3b3b;
+  --mde-text-muted: #6b6b6b;
+  --mde-accent: #005fb8;
+  --mde-accent-text: #ffffff;
+  --mde-shadow: 0 0 8px 2px rgb(0 0 0 / 0.16);
+
+  --mde-prose-text: #3b3b3b;
+  --mde-prose-heading: #1f1f1f;
+  --mde-prose-muted: #6b6b6b;
+  --mde-prose-border: #dcdcdc;
+  --mde-prose-subtle-bg: #f8f8f8;
+  --mde-prose-link: #005fb8;
+  --mde-prose-inline-code: #a31515;
+  --mde-prose-inline-code-bg: #f0f0f0;
+  --mde-prose-code-bg: #f8f8f8;
+  --mde-prose-code-head-bg: #f0f0f0;
+  --mde-prose-mark: #fff2b3;
+
+  --mde-syn-text: #1f1f1f;
+  --mde-syn-comment: #008000;
+  --mde-syn-keyword: #0000ff;
+  --mde-syn-string: #a31515;
+  --mde-syn-number: #098658;
+  --mde-syn-function: #795e26;
+  --mde-syn-type: #267f99;
+  --mde-syn-variable: #001080;
+  --mde-syn-tag: #800000;
+  --mde-syn-regexp: #811f3f;
+  --mde-syn-meta: #af00db;
+  --mde-syn-added: #116329;
+  --mde-syn-added-bg: #dafbe1;
+  --mde-syn-removed: #82071e;
+  --mde-syn-removed-bg: #ffebe9;
+}
+
+:where(.mde-root, .mde-view):where([data-mde-theme='vscode']):where(.mde-dark) {
+  --mde-bg: #1f1f1f;
+  --mde-bg-elevated: #181818;
+  --mde-bg-hover: #2e2e2e;
+  --mde-border: #333333;
+  --mde-text: #cccccc;
+  --mde-text-muted: #9d9d9d;
+  --mde-accent: #4daafc;
+  --mde-accent-text: #0b1a28;
+  --mde-shadow: 0 0 8px 2px rgb(0 0 0 / 0.4);
+
+  --mde-prose-text: #cccccc;
+  --mde-prose-heading: #ffffff;
+  --mde-prose-muted: #9d9d9d;
+  --mde-prose-border: #3a3a3a;
+  --mde-prose-subtle-bg: #262626;
+  --mde-prose-link: #4daafc;
+  --mde-prose-inline-code: #ce9178;
+  --mde-prose-inline-code-bg: #2b2b2b;
+  --mde-prose-code-bg: #181818;
+  --mde-prose-code-head-bg: #252525;
+  --mde-prose-mark: #613a00;
+
+  --mde-syn-text: #d4d4d4;
+  --mde-syn-comment: #6a9955;
+  --mde-syn-keyword: #569cd6;
+  --mde-syn-string: #ce9178;
+  --mde-syn-number: #b5cea8;
+  --mde-syn-function: #dcdcaa;
+  --mde-syn-type: #4ec9b0;
+  --mde-syn-variable: #9cdcfe;
+  --mde-syn-tag: #569cd6;
+  --mde-syn-regexp: #d16969;
+  --mde-syn-meta: #c586c0;
+  --mde-syn-added: #aff5b4;
+  --mde-syn-added-bg: #033a16;
+  --mde-syn-removed: #ffdcd7;
+  --mde-syn-removed-bg: #67060c;
+}
+
+/* ---------- tokens derivados ---------- */
+:where(.mde-root, .mde-view) {
+  --mde-active-bg: var(--mde-text);
+  --mde-active-text: var(--mde-bg);
+  --mde-selection: color-mix(in srgb, var(--mde-accent) 24%, transparent);
+  --mde-prose-table-border: var(--mde-prose-border);
+  --mde-prose-table-head-bg: var(--mde-prose-code-head-bg);
+  --mde-prose-table-head-border: var(--mde-prose-border);
+  --mde-prose-table-text: var(--mde-prose-text);
+}

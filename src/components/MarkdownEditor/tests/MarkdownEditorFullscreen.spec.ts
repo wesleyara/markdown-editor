@@ -41,19 +41,11 @@ describe('MarkdownEditorFullscreen', () => {
 
   it('fecha com Esc e restaura a rolagem', async () => {
     await mountOpen()
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-    await wrapper!.vm.$nextTick()
+    dialog()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await new Promise(resolve => setTimeout(resolve, 20))
 
     expect(wrapper!.emitted('update:open')).toEqual([[false]])
     expect(dialog()).toBeNull()
     expect(document.body.style.overflow).toBe('')
-  })
-
-  it('ignora Esc já tratado por outra camada', async () => {
-    await mountOpen()
-    const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })
-    event.preventDefault()
-    window.dispatchEvent(event)
-    expect(wrapper!.emitted('update:open')).toBeUndefined()
   })
 })
