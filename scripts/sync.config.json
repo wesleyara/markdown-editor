@@ -1,0 +1,18 @@
+{
+  "source": "src/components/MarkdownEditor",
+  "exclude": ["tests"],
+  "targets": {
+    "localmd": {
+      "root": "../LocalMd.frontend",
+      "path": "src/components/MarkdownEditor",
+      "install": "yarn add",
+      "format": "npx eslint --fix"
+    },
+    "clicklocal": {
+      "root": "../../../ClickLocal",
+      "path": "app/lib/markdown-editor",
+      "install": "npm install",
+      "format": "npx eslint --fix"
+    }
+  }
+}

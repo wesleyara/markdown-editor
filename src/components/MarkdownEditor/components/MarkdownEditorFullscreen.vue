@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { DialogContent, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import { onBeforeUnmount, watch } from 'vue'
+
 import type { MarkdownEditorFullscreenProps } from '../models/markdown-editor-fullscreen.models'
+
+import { dialogAttrs } from '../utils/appearance'
 
 const props = defineProps<MarkdownEditorFullscreenProps>()
 
@@ -8,13 +12,7 @@ const open = defineModel<boolean>('open', { required: true })
 let previouslyFocused: HTMLElement | null = null
 let previousOverflow = ''
 
-function onKeydown(event: KeyboardEvent) {
-  // Esc já tratado (ex.: pelo lightbox aberto por cima) não fecha a tela cheia.
-  if (event.key === 'Escape' && !event.defaultPrevented) open.value = false
-}
-
 function teardown() {
-  window.removeEventListener('keydown', onKeydown)
   document.body.style.overflow = previousOverflow
   previouslyFocused?.focus()
   previouslyFocused = null
@@ -25,7 +23,6 @@ watch(open, (value) => {
     previouslyFocused = document.activeElement as HTMLElement | null
     previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKeydown)
   } else {
     teardown()
   }
@@ -37,16 +34,20 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Teleport to="body">
-    <div
-      v-if="open"
-      class="mde-root mde-fullscreen"
-      :class="{ 'mde-dark': props.theme === 'dark' }"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Editor"
-    >
-      <slot />
-    </div>
-  </Teleport>
+  <!-- Diálogo do reka (e não um Teleport solto): quando o editor está dentro de um modal, ele
+       precisa entrar na pilha de camadas, senão o modal trata o clique como "fora" e fecha. -->
+  <DialogRoot v-model:open="open">
+    <DialogPortal>
+      <DialogContent
+        class="mde-root mde-fullscreen"
+        v-bind="dialogAttrs(props.theme)"
+        :aria-describedby="undefined"
+      >
+        <DialogTitle class="mde-sr-only">
+          Editor
+        </DialogTitle>
+        <slot />
+      </DialogContent>
+    </DialogPortal>
+  </DialogRoot>
 </template>

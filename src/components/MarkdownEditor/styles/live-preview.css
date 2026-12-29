@@ -1,0 +1,634 @@
+/* ---------- área de edição (CodeMirror) ---------- */
+.mde-root .md-editor .cm-editor {
+  background: var(--mde-bg);
+  color: var(--mde-text);
+}
+
+.mde-root .md-editor :is(.cm-scroller, .cm-content, .cm-gutters) {
+  font-family: var(--mde-mono);
+  font-variant-ligatures: none;
+}
+
+.mde-root .md-editor :is(.cm-content, .cm-gutters) {
+  font-size: var(--mde-font-size);
+  line-height: 1.7;
+}
+
+.mde-root .md-editor .cm-scroller .cm-content[contenteditable] {
+  padding: 14px 0 28px;
+  caret-color: var(--mde-accent);
+}
+
+.mde-root .md-editor .cm-scroller .cm-line {
+  padding: 0 18px 0 12px;
+  line-height: inherit;
+}
+
+.mde-root .md-editor .cm-cursor {
+  border-left: 2px solid var(--mde-accent);
+}
+
+.mde-root .md-editor .cm-selectionLayer .cm-selectionBackground,
+.mde-root .md-editor .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: var(--mde-selection);
+}
+
+.mde-root .md-editor .cm-gutters {
+  border: 0;
+  background: var(--mde-bg);
+  color: color-mix(in srgb, var(--mde-text-muted) 65%, transparent);
+}
+
+.mde-root .md-editor .cm-lineNumbers .cm-gutterElement {
+  min-width: 34px;
+  padding: 0 6px 0 10px;
+}
+
+.mde-root .md-editor :is(.cm-activeLine, .cm-activeLineGutter) {
+  background: transparent;
+}
+
+/* outras ocorrências do texto selecionado (Ctrl+D pega a próxima) */
+.mde-root .md-editor .cm-selectionMatch {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--mde-accent) 13%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mde-accent) 32%, transparent);
+}
+
+/* ---------- busca ---------- */
+.mde-root .md-editor .cm-panels {
+  border: 0;
+  background: var(--mde-bg-elevated);
+  color: var(--mde-text);
+}
+
+.mde-root .md-editor .cm-panels-top {
+  border-bottom: 1px solid var(--mde-border);
+}
+
+.mde-root .md-editor .cm-panel.cm-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 36px 8px 10px;
+  font-family: var(--mde-font);
+}
+
+.mde-root .md-editor .cm-panel.cm-search br {
+  flex-basis: 100%;
+  height: 0;
+  content: '';
+}
+
+.mde-root .md-editor .cm-panel.cm-search .cm-textfield {
+  width: 220px;
+  height: 28px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--mde-border);
+  border-radius: calc(var(--mde-radius) - 2px);
+  background: var(--mde-bg);
+  color: var(--mde-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.mde-root .md-editor .cm-panel.cm-search .cm-textfield:focus {
+  outline: 2px solid var(--mde-accent);
+  outline-offset: -1px;
+}
+
+.mde-root .md-editor .cm-panel.cm-search .cm-button {
+  height: 28px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--mde-border);
+  border-radius: calc(var(--mde-radius) - 2px);
+  background: var(--mde-bg);
+  color: var(--mde-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mde-root .md-editor .cm-panel.cm-search .cm-button:hover {
+  background: var(--mde-bg-hover);
+}
+
+.mde-root .md-editor .cm-panel.cm-search label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.mde-root .md-editor .cm-panel.cm-search input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  appearance: auto;
+  accent-color: var(--mde-accent);
+}
+
+.mde-root .md-editor .cm-panel.cm-search input[type='checkbox']::after {
+  content: none;
+}
+
+.mde-root .md-editor .cm-panel.cm-search button[name='close'] {
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  color: var(--mde-text-muted);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.mde-root .md-editor .cm-searchMatch {
+  border-radius: 2px;
+  outline: 0;
+  background: var(--mde-prose-mark);
+}
+
+.mde-root .md-editor .cm-searchMatch-selected {
+  background: color-mix(in srgb, var(--mde-accent) 40%, transparent);
+}
+
+/* ---------- realce de sintaxe ----------
+ * O md-editor também aplica o realce dele, em classes geradas (`ͼ…`); elas são neutralizadas antes. */
+.mde-root .md-editor .cm-line [class*='ͼ'] {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: inherit;
+}
+
+.mde-root .md-editor .cm-line .mde-tok-keyword { color: var(--mde-syn-keyword); }
+.mde-root .md-editor .cm-line .mde-tok-string { color: var(--mde-syn-string); }
+.mde-root .md-editor .cm-line .mde-tok-number { color: var(--mde-syn-number); }
+.mde-root .md-editor .cm-line .mde-tok-function { color: var(--mde-syn-function); }
+.mde-root .md-editor .cm-line .mde-tok-type { color: var(--mde-syn-type); }
+.mde-root .md-editor .cm-line .mde-tok-tag { color: var(--mde-syn-tag); }
+.mde-root .md-editor .cm-line .mde-tok-regexp { color: var(--mde-syn-regexp); }
+.mde-root .md-editor .cm-line .mde-tok-meta { color: var(--mde-syn-meta); }
+.mde-root .md-editor .cm-line .mde-tok-comment { color: var(--mde-syn-comment); font-style: italic; }
+.mde-root .md-editor .cm-line .mde-tok-inserted { color: var(--mde-syn-added); }
+.mde-root .md-editor .cm-line .mde-tok-deleted { color: var(--mde-syn-removed); }
+.mde-root .md-editor .cm-line .mde-tok-strong { font-weight: 650; }
+.mde-root .md-editor .cm-line .mde-tok-em { font-style: italic; }
+.mde-root .md-editor .cm-line .mde-tok-strike { text-decoration: line-through; }
+.mde-root .md-editor .cm-line .mde-tok-mark { color: color-mix(in srgb, var(--mde-text-muted) 75%, transparent); }
+
+.mde-root .md-editor .mde-source .cm-line .mde-tok-heading { color: var(--mde-syn-function); font-weight: 650; }
+.mde-root .md-editor .mde-source .cm-line .mde-tok-link { color: var(--mde-prose-link); }
+.mde-root .md-editor .mde-source .cm-line .mde-tok-mono { color: var(--mde-syn-string); }
+.mde-root .md-editor .mde-source .cm-line .mde-tok-quote { color: var(--mde-syn-comment); }
+
+/* ---------- renderização durante a edição ---------- */
+.mde-root .md-editor .mde-lp .cm-content {
+  color: var(--mde-prose-text);
+  font-family: var(--mde-prose-font);
+  font-size: calc(var(--mde-font-size) + 2px);
+  line-height: 1.7;
+}
+
+.mde-root .md-editor .mde-lp .cm-gutters {
+  line-height: calc((var(--mde-font-size) + 2px) * 1.7);
+  font-size: 12px;
+}
+
+/* modo Notion: página centralizada, sem números de linha, com espaço para a alça */
+.mde-root .md-editor .mde-lp--notion .cm-gutters {
+  display: none;
+}
+
+.mde-root .md-editor .mde-lp--notion .cm-scroller .cm-content[contenteditable] {
+  box-sizing: border-box;
+  max-width: calc(var(--mde-content-width) + 128px);
+  margin-inline: auto;
+  padding: 32px 64px 96px;
+}
+
+.mde-root .md-editor .mde-lp--notion .cm-line {
+  padding-inline: 0;
+}
+
+/* linhas em branco são só o respiro entre blocos */
+.mde-root .md-editor .mde-lp--notion .cm-line.mde-lp-blank:not(.mde-lp-hint, .mde-lp-pre, .mde-lp-callout) {
+  line-height: 1.05;
+}
+
+/* numeração alinhada ao texto de títulos e caixas, que têm respiro em cima */
+.mde-root .md-editor .cm-lineNumbers .cm-gutterElement.mde-gutter-h1 { padding-top: 25px; }
+.mde-root .md-editor .cm-lineNumbers .cm-gutterElement.mde-gutter-first-h1 { padding-top: 8px; }
+.mde-root .md-editor .cm-lineNumbers .cm-gutterElement.mde-gutter-h2 { padding-top: 16px; }
+.mde-root .md-editor .cm-lineNumbers .cm-gutterElement.mde-gutter-h3 { padding-top: 8px; }
+.mde-root .md-editor .cm-lineNumbers .cm-gutterElement.mde-gutter-h4,
+.mde-root .md-editor .cm-lineNumbers .cm-gutterElement.mde-gutter-h5,
+.mde-root .md-editor .cm-lineNumbers .cm-gutterElement.mde-gutter-h6 { padding-top: 3px; }
+/* a linha de fechamento (``` ou :::) vira só a borda do bloco */
+.mde-root .md-editor .cm-lineNumbers .cm-gutterElement.mde-gutter-hidden { visibility: hidden; }
+.mde-root .md-editor .cm-lineNumbers .cm-gutterElement.mde-gutter-box { padding-top: 10px; }
+
+/* tela cheia no modo Editor: coluna legível com a numeração colada ao texto */
+.mde-expanded .md-editor .mde-lp--live .cm-scroller {
+  justify-content: center;
+}
+
+.mde-expanded .md-editor .mde-lp--live .cm-gutters {
+  position: static !important;
+}
+
+.mde-expanded .md-editor .mde-lp--live .cm-content {
+  flex: 0 1 calc(var(--mde-content-width) + 48px) !important;
+}
+
+.mde-lp-hint::before {
+  position: absolute;
+  color: color-mix(in srgb, var(--mde-text-muted) 70%, transparent);
+  content: attr(data-hint);
+  pointer-events: none;
+}
+
+/* títulos */
+.mde-root .md-editor .cm-line.mde-lp-h {
+  color: var(--mde-prose-heading);
+  font-family: var(--mde-heading-font);
+  font-weight: var(--mde-heading-weight);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.mde-root .md-editor .cm-line.mde-lp-h1 { padding-top: 0.5em; padding-bottom: 0.2em; font-size: 2em; }
+.mde-root .md-editor .cm-line.mde-lp-h2 { padding-top: 0.6em; padding-bottom: 0.2em; font-size: 1.5em; }
+.mde-root .md-editor .cm-line.mde-lp-h3 { padding-top: 0.5em; padding-bottom: 0.15em; font-size: 1.2em; }
+.mde-root .md-editor .cm-line:is(.mde-lp-h4, .mde-lp-h5, .mde-lp-h6) { padding-top: 0.4em; }
+.mde-root .md-editor .cm-line:is(.mde-lp-h5, .mde-lp-h6) { color: var(--mde-prose-muted); }
+.mde-root .md-editor .cm-content > .cm-line.mde-lp-h:first-child { padding-top: 0; }
+
+/* texto */
+.mde-root .md-editor .mde-lp .mde-lp-strong { color: var(--mde-prose-heading); font-weight: 650; }
+.mde-lp-em { font-style: italic; }
+.mde-lp-strike { text-decoration: line-through; color: var(--mde-prose-muted); }
+
+.mde-root .md-editor .mde-lp .mde-lp-code {
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  background: var(--mde-prose-inline-code-bg);
+  color: var(--mde-prose-inline-code);
+  font-family: var(--mde-mono);
+  font-size: 0.86em;
+}
+
+.mde-root .md-editor .mde-lp .mde-lp-link {
+  color: var(--mde-prose-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.mde-lp-link:hover { text-decoration-color: currentcolor; }
+.mde-lp-html-u { text-decoration: underline; text-underline-offset: 3px; }
+.mde-lp-html-b,
+.mde-lp-html-strong { font-weight: 650; }
+.mde-lp-html-i,
+.mde-lp-html-em { font-style: italic; }
+.mde-lp-html-s,
+.mde-lp-html-del { text-decoration: line-through; }
+.mde-lp-html-sub { font-size: 0.75em; vertical-align: sub; }
+.mde-lp-html-sup { font-size: 0.75em; vertical-align: super; }
+
+.mde-lp-html-mark {
+  padding: 0 0.15em;
+  border-radius: 3px;
+  background: var(--mde-prose-mark);
+}
+
+.mde-lp-html-kbd {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--mde-prose-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--mde-prose-subtle-bg);
+  font-family: var(--mde-mono);
+  font-size: 0.82em;
+}
+
+.mde-root .md-editor .mde-lp .mde-ref {
+  padding: 0 0.3em;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--mde-prose-link) 12%, transparent);
+  color: var(--mde-prose-link);
+  font-family: var(--mde-mono);
+  font-size: 0.88em;
+  font-weight: 500;
+}
+
+/* listas: marcador numa coluna fixa, texto com recuo pendente */
+.mde-root .md-editor .cm-line:is(.mde-lp-li, .mde-lp-li-more) {
+  padding-left: calc(var(--mde-lp-pad, 12px) + (var(--mde-depth) + 1) * 1.7em);
+}
+
+.mde-root .md-editor .mde-lp--notion { --mde-lp-pad: 0px; }
+
+.mde-root .md-editor .cm-line.mde-lp-li {
+  padding-block: 1px;
+}
+
+.mde-lp-bullet,
+.mde-lp-check {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 1.7em;
+  margin-left: -1.7em;
+  padding-right: 0.5em;
+  color: var(--mde-prose-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.mde-lp-checkbox {
+  width: 1em;
+  height: 1em;
+  margin: 0;
+  vertical-align: -0.12em;
+  accent-color: var(--mde-accent);
+  cursor: pointer;
+}
+
+.mde-root .md-editor .cm-line.mde-lp-done {
+  color: var(--mde-prose-muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, currentcolor 50%, transparent);
+}
+
+/* citação, divisória, imagem, fórmula */
+.mde-root .md-editor .cm-line.mde-lp-quote {
+  color: var(--mde-prose-muted);
+  background: linear-gradient(var(--mde-prose-border), var(--mde-prose-border)) var(--mde-lp-pad, 12px) 0 / 3px 100% no-repeat;
+}
+
+.mde-root .md-editor .cm-line.mde-lp-quote:not(.mde-lp-li, .mde-lp-li-more) {
+  padding-left: calc(var(--mde-lp-pad, 12px) + 1.1em);
+}
+
+.mde-lp-hr {
+  display: inline-block;
+  width: 100%;
+  height: 1px;
+  background: var(--mde-prose-border);
+  vertical-align: middle;
+}
+
+.mde-lp-image {
+  display: inline-block;
+  max-width: 100%;
+  max-height: 480px;
+  border-radius: var(--mde-radius);
+  vertical-align: bottom;
+  cursor: zoom-in;
+}
+
+.mde-lp-image.is-broken {
+  padding: 8px 12px;
+  border: 1px dashed var(--mde-prose-border);
+  color: var(--mde-prose-muted);
+  font-size: 0.85em;
+  cursor: text;
+}
+
+/* bloco de código */
+.mde-root .md-editor .cm-line.mde-lp-pre {
+  position: relative;
+  margin-inline: var(--mde-lp-pad, 12px) 18px;
+  padding: 0 16px;
+  border-inline: 1px solid var(--mde-prose-border);
+  background: var(--mde-prose-code-bg);
+  color: var(--mde-syn-text);
+  font-family: var(--mde-mono);
+  font-size: calc(var(--mde-font-size) - 0.5px);
+  line-height: 1.65;
+}
+
+.mde-root .md-editor .mde-lp--notion .cm-line.mde-lp-pre {
+  margin-inline: 0;
+}
+
+.mde-root .md-editor .cm-line.mde-lp-pre-first {
+  border-top: 1px solid var(--mde-prose-border);
+  border-top-left-radius: var(--mde-radius);
+  border-top-right-radius: var(--mde-radius);
+}
+
+/* cerca à mostra: a mesma altura do cabeçalho, para o código não andar */
+.mde-root .md-editor .cm-line.mde-lp-pre-first:not(.mde-lp-pre-head) {
+  padding-top: 8px;
+}
+
+.mde-root .md-editor .cm-line.mde-lp-pre-last {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--mde-prose-border);
+  border-bottom-left-radius: var(--mde-radius);
+  border-bottom-right-radius: var(--mde-radius);
+}
+
+.mde-root .md-editor .cm-line.mde-lp-pre-foot {
+  height: 10px;
+  padding-bottom: 0;
+  line-height: 9px;
+  overflow: hidden;
+}
+
+.mde-lp-code-head {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 30px;
+  color: var(--mde-prose-muted);
+  font-size: 12px;
+  vertical-align: bottom;
+}
+
+.mde-lp-code-button {
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font-family: var(--mde-font);
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.mde-lp-code-button:hover {
+  background: var(--mde-bg-hover);
+  color: var(--mde-text);
+}
+
+.mde-lp-code-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: -8px;
+}
+
+.mde-lp-code-lang::after {
+  width: 5px;
+  height: 5px;
+  margin-top: -3px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  content: '';
+  transform: rotate(45deg);
+}
+
+/* callout */
+.mde-lp-callout { --mde-adm: var(--mde-info); }
+.mde-lp-callout--tip { --mde-adm: var(--mde-tip); }
+.mde-lp-callout--warn { --mde-adm: var(--mde-warn); }
+.mde-lp-callout--danger { --mde-adm: var(--mde-danger); }
+
+.mde-root .md-editor .mde-lp .cm-line.mde-lp-callout {
+  margin-inline: var(--mde-lp-pad, 12px) 18px;
+  border-inline: 1px solid color-mix(in srgb, var(--mde-adm) 28%, transparent);
+  background-color: color-mix(in srgb, var(--mde-adm) 8%, transparent);
+}
+
+.mde-root .md-editor .mde-lp .cm-line.mde-lp-callout:not(.mde-lp-li, .mde-lp-li-more) {
+  padding-inline: 16px;
+}
+
+.mde-root .md-editor .mde-lp .cm-line.mde-lp-callout:is(.mde-lp-li, .mde-lp-li-more) {
+  padding-left: calc(16px + (var(--mde-depth) + 1) * 1.7em);
+}
+
+.mde-root .md-editor .mde-lp--notion .cm-line.mde-lp-callout {
+  margin-inline: 0;
+}
+
+.mde-root .md-editor .mde-lp .cm-line.mde-lp-callout-first {
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--mde-adm) 28%, transparent);
+  border-top-left-radius: var(--mde-radius);
+  border-top-right-radius: var(--mde-radius);
+}
+
+.mde-root .md-editor .mde-lp .cm-line.mde-lp-callout-last {
+  padding-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--mde-adm) 28%, transparent);
+  border-bottom-left-radius: var(--mde-radius);
+  border-bottom-right-radius: var(--mde-radius);
+}
+
+.mde-root .md-editor .mde-lp .cm-line.mde-lp-callout-foot {
+  height: 11px;
+  padding-bottom: 0;
+  line-height: 10px;
+  overflow: hidden;
+}
+
+.mde-lp-callout-title {
+  color: var(--mde-adm);
+  font-weight: 600;
+}
+
+/* blocos renderizados (tabela, diagrama, fórmula, capa, HTML) */
+.mde-block {
+  position: relative;
+  padding: 8px 18px 8px var(--mde-lp-pad, 12px);
+  /* o CodeMirror usa pre-wrap: as quebras entre as tags do HTML virariam linhas vazias */
+  white-space: normal;
+  cursor: pointer;
+}
+
+.mde-lp--notion .mde-block {
+  padding-inline: 0;
+}
+
+.mde-block--companion {
+  cursor: default;
+}
+
+.mde-block-body {
+  border-radius: var(--mde-radius);
+  outline: 1px solid transparent;
+  outline-offset: 7px;
+  transition: outline-color 120ms;
+}
+
+.mde-block:not(.mde-block--companion, .mde-block--table):hover > .mde-block-body {
+  outline-color: var(--mde-prose-border);
+}
+
+/* a linha de baixo da capa dá lugar à da caixa */
+.mde-root .mde-block--frontmatter:hover .md-editor .md-editor-preview header.mde-hero:is(*, #_) {
+  border-bottom-color: transparent;
+}
+
+/* a tabela já tem borda: destaca a dela em vez de desenhar outra caixa em volta */
+.mde-root .mde-block--table:hover .mde-block-preview.mde-view .md-editor .md-editor-preview table:is(*, #_) {
+  border-color: color-mix(in srgb, var(--mde-prose-text) 32%, transparent);
+}
+
+.mde-block-source {
+  position: absolute;
+  /* centralizado na borda de cima da caixa, para não cobrir o conteúdo */
+  top: -11px;
+  right: 24px;
+  z-index: 1;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--mde-border);
+  border-radius: 4px;
+  background: var(--mde-bg);
+  color: var(--mde-text-muted);
+  font-family: var(--mde-mono);
+  font-size: 11px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mde-block--table > .mde-block-source { top: -17px; }
+.mde-lp--notion .mde-block-source { right: 6px; }
+
+.mde-block:hover > .mde-block-source,
+.mde-block-source:focus-visible {
+  opacity: 1;
+}
+
+.mde-block-source:hover { color: var(--mde-text); }
+
+.mde-root .mde-block-preview .md-editor {
+  height: auto;
+  background: transparent;
+}
+
+.mde-root .mde-block-preview.mde-view .md-editor .md-editor-preview {
+  max-width: none;
+  padding: 0;
+  font-size: calc(var(--mde-font-size) + 2px);
+}
+
+.mde-root .mde-block-preview.mde-view .md-editor .md-editor-preview > :is(*, #_) {
+  margin-block: 0;
+}
+
+.mde-root .mde-block-preview.mde-view .md-editor .md-editor-preview details:not(.md-editor-code) > :last-child:is(*, #_) {
+  margin-bottom: 0;
+}
+
+/* linhas vazias de uma tabela recém-criada continuam com altura de linha */
+.mde-block-preview .md-editor-preview td:empty::after { content: '\200b'; }
+
+/* no celular a página do Notion usa a largura toda (a alça só aparece com mouse) */
+@media (max-width: 640px) {
+  .mde-root .md-editor .mde-lp--notion .cm-scroller .cm-content[contenteditable] {
+    padding: 20px 20px 64px;
+  }
+}

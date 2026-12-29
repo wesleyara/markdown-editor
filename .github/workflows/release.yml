@@ -1,0 +1,52 @@
+name: Release
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: github-release
+
+jobs:
+  release:
+    if: github.repository == 'wesleyara/markdown-editor'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Check version and tag
+        id: version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$version" = '0.0.0' ]; then
+            echo "Development version. Nothing to publish."
+            exit 0
+          fi
+          tag="v$version"
+          if ! git merge-base --is-ancestor "$tag^{commit}" HEAD; then
+            echo "::error::The release tag must exist and its commit must be merged into main."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          node scripts/changelog-notes.mjs "$version" > "$RUNNER_TEMP/release-notes.md"
+      - if: steps.version.outputs.tag != ''
+        run: npm run setup
+      - if: steps.version.outputs.tag != ''
+        run: npm run test:run
+      - if: steps.version.outputs.tag != ''
+        name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            exit 0
+          fi
+          gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md"

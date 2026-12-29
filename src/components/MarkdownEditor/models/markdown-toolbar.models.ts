@@ -1,6 +1,15 @@
-/** Tipos públicos para estender a toolbar do `MarkdownEditor`. */
-import type { Component } from 'vue'
+/** Tipos públicos para estender o `MarkdownEditor`: toolbar, menu `/`, comandos, atalhos, CodeMirror
+ * e renderização. */
+import type { Extension } from '@codemirror/state'
+import type { EditorView } from '@codemirror/view'
+import type MarkdownIt from 'markdown-it'
 import type { Themes } from 'md-editor-v3'
+import type { Component } from 'vue'
+
+import type { MarkdownEditorViewMode } from './markdown-editor.models'
+
+/** Texto da UI: fixo ou resolvido pelo idioma do editor (`language`). */
+export type LocalizedText = string | ((language: string) => string)
 
 /** O que inserir e o que deixar selecionado depois. Semântica do md-editor-v3:
  * - `deviationStart`: deslocamento do início da seleção a partir do **início** do texto inserido;
@@ -29,37 +38,85 @@ export interface ToolbarContext {
   /** Tema e idioma atuais do editor, para plugins que abrem UI própria (diálogos). */
   getTheme: () => Themes
   getLanguage: () => string
+  /** O CodeMirror por baixo, para o que o `insert` não cobre. `undefined` antes de montar. */
+  getView: () => EditorView | undefined
+  /** Modo de exibição atual e troca de modo. */
+  getMode: () => MarkdownEditorViewMode
+  setMode: (mode: MarkdownEditorViewMode) => void
+  /** Executa um comando registrado (nativo ou de plugin) pelo id. `false` se não existir. */
+  runCommand: (id: string) => boolean
+  /** Salva agora (o mesmo caminho do Ctrl+S). Resolve `false` se não havia o que salvar ou falhou. */
+  save: () => Promise<boolean>
+}
+
+/** Ação nomeada: aparece na paleta de comandos e pode ter atalho. */
+export interface EditorCommand {
+  /** Identificador único, ex.: `format.bold`. É a chave usada na prop `shortcuts`. */
+  id: string
+  title: LocalizedText
+  /** Seção na paleta e na ajuda de atalhos. */
+  group?: LocalizedText
+  icon?: Component
+  /** Atalho(s) na notação do CodeMirror (`Mod-d`; Mod = Ctrl ou Cmd). */
+  keys?: string | string[]
+  /** Devolva `false` para deixar a tecla seguir adiante. */
+  run: (ctx: ToolbarContext) => unknown
+  /** Fora da paleta (mas ainda com atalho). */
+  hidden?: boolean
+}
+
+/** Bloco renderizado que foi clicado. */
+export interface EditableBlock {
+  /** Markdown do bloco. */
+  source: string
+  /** Troca o bloco por outro markdown. */
+  replace: (markdown: string) => void
+}
+
+/** Item do menu `/`. Os itens de toolbar e de menu dos plugins entram nele automaticamente. */
+export interface SlashItem {
+  key: string
+  label: LocalizedText
+  description?: LocalizedText
+  group?: LocalizedText
+  icon?: Component
+  /** Termos extras para a busca. */
+  keywords?: string[]
+  onSelect: (ctx: ToolbarContext) => void
 }
 
 /** Botão extra na toolbar. Informe `icon`, `label` ou ambos. */
 export interface ToolbarButton {
   key: string
   /** Tooltip (atributo `title`) e rótulo acessível. */
-  title: string
+  title: LocalizedText
   icon?: Component
-  label?: string
+  label?: LocalizedText
   /** Coloca o botão no fim de um grupo nativo da toolbar, em vez do lugar padrão. */
   group?: ToolbarGroup
   onClick: (ctx: ToolbarContext) => void
 }
 
-/** Grupos nativos que aceitam botões extras: `format` (B I U S) e `lists` (• 1. ☐). */
-export type ToolbarGroup = 'format' | 'lists'
+/** Grupos nativos que aceitam botões extras: `format` (B I U S), `lists` (• 1. ☐) e `insert`
+ * (entra logo antes do menu "Inserir"). */
+export type ToolbarGroup = 'format' | 'insert' | 'lists'
 
 /** Item extra nos menus "Heading" ou "Insert". */
 export interface ToolbarMenuItem {
   key: string
-  label: string
+  label: LocalizedText
   icon?: Component
+  /** Termos extras para a busca no menu `/`. */
+  keywords?: string[]
   onSelect: (ctx: ToolbarContext) => void
 }
 
 /** Dropdown próprio na toolbar (botão com ▾ que abre uma lista de itens). */
 export interface ToolbarMenu {
   key: string
-  title: string
+  title: LocalizedText
   icon?: Component
-  label?: string
+  label?: LocalizedText
   /** Coloca o dropdown no fim de um grupo nativo da toolbar, em vez do lugar padrão. */
   group?: ToolbarGroup
   items: ToolbarMenuItem[]
@@ -81,19 +138,56 @@ export interface ToolbarPlugin {
   /** Onde ficam os `buttons` deste plugin; sobrepõe a prop `pluginsPlacement` do editor.
    * `'menu'`: dentro do menu "More tools" (⋯); `'toolbar'`: grupo próprio na toolbar. */
   placement?: ToolbarPluginPlacement
+  /** Itens próprios do menu `/`, além dos derivados de `buttons` e `insertMenuItems`. */
+  slashItems?: SlashItem[]
+  /** Comandos da paleta, com atalho opcional. */
+  commands?: EditorCommand[]
+  /** Editor visual ao clicar num bloco renderizado durante a edição, por tipo de bloco: `Table`,
+   * `Diagram`, `BlockMath`, `HTMLBlock` ou `Frontmatter`. Sem um, o clique mostra o markdown. */
+  blockEditors?: Record<string, (ctx: ToolbarContext, block: EditableBlock) => void>
+  /** Extensões do CodeMirror ativas enquanto o plugin estiver ligado. */
+  extensions?: Extension[]
+  /** Regras do markdown-it usadas no preview, nos blocos renderizados e no `MarkdownView`. */
+  markdownIt?: (md: MarkdownIt) => void
 }
+
+/** Nome novo do mesmo contrato: um plugin não se limita mais à toolbar. */
+export type EditorPlugin = ToolbarPlugin
 
 export type ToolbarPluginPlacement = 'menu' | 'toolbar'
 
 /** Chaves das ferramentas nativas, para usar em `hideTools`. */
-export type BuiltinTool =
+export type BuiltinTool
   // botões
-  | 'bold' | 'italic' | 'underline' | 'strikeThrough'
-  | 'unorderedList' | 'orderedList' | 'task'
-  | 'fullscreen'
+  = | 'bold'
+    | 'codeBlock'
+    | 'codeInline'
+    | 'fullscreen'
+    | 'h1'
+    | 'h2'
+    | 'h3'
+    | 'h4'
   // menus inteiros
-  | 'headings' | 'insert'
+    | 'h5'
+    | 'h6'
   // itens do menu "Heading"
-  | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'sub' | 'sup'
+    | 'headings'
+    | 'image'
+    | 'insert'
+    | 'italic'
+    | 'katex'
+    | 'link'
+    | 'mermaid'
+    | 'orderedList'
+    | 'outline'
+    | 'save'
   // itens do menu "Insert"
-  | 'quote' | 'codeInline' | 'codeBlock' | 'link' | 'image' | 'video' | 'table' | 'mermaid' | 'katex'
+    | 'quote'
+    | 'strikeThrough'
+    | 'sub'
+    | 'sup'
+    | 'table'
+    | 'task'
+    | 'underline'
+    | 'unorderedList'
+    | 'video'

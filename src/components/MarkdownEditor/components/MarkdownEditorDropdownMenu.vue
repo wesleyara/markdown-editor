@@ -1,13 +1,18 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { ChevronRight } from '@lucide/vue'
-import type { MarkdownEditorDropdownItem, MarkdownEditorDropdownMenuProps } from '../models/markdown-editor-dropdown-menu.models'
+import { nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+
+import type {
+  MarkdownEditorDropdownItem,
+  MarkdownEditorDropdownMenuProps
+} from '../models/markdown-editor-dropdown-menu.models'
 
 const props = defineProps<MarkdownEditorDropdownMenuProps>()
+const emit = defineEmits<{ 'update:open': [open: boolean] }>()
 
 const open = ref(false)
 /** Key do item cujo submenu está aberto (só um nível de submenu). */
-const openSubmenu = ref<string | null>(null)
+const openSubmenu = ref<null | string>(null)
 const root = useTemplateRef('root')
 const menu = useTemplateRef('menu')
 
@@ -24,8 +29,9 @@ async function showSubmenu(item: MarkdownEditorDropdownItem, focus: boolean) {
   openSubmenu.value = item.key
   if (!focus) return
   await nextTick()
-  const submenu = Array.from(root.value?.querySelectorAll<HTMLElement>('.mde-submenu') ?? [])
-    .find(el => el.dataset.parent === item.key)
+  const submenu = Array.from(root.value?.querySelectorAll<HTMLElement>('.mde-submenu') ?? []).find(
+    el => el.dataset.parent === item.key
+  )
   listButtons(submenu)[0]?.focus()
 }
 
@@ -41,6 +47,11 @@ function onKeydown(event: KeyboardEvent) {
   const inSubmenu = !!list?.classList.contains('mde-submenu')
 
   if (event.key === 'Escape') {
+    // com o menu aberto, o Esc fecha só o menu (não a tela cheia ou o modal por baixo)
+    if (open.value) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
     if (inSubmenu) hideSubmenu()
     else open.value = false
     return
@@ -62,13 +73,15 @@ function onKeydown(event: KeyboardEvent) {
   event.preventDefault()
   const buttons = listButtons(list ?? menu.value)
   const index = buttons.indexOf(active as HTMLButtonElement)
-  const next = event.key === 'ArrowDown'
-    ? (index + 1) % buttons.length
-    : (index - 1 + buttons.length) % buttons.length
+  const next
+    = event.key === 'ArrowDown'
+      ? (index + 1) % buttons.length
+      : (index - 1 + buttons.length) % buttons.length
   buttons[next]?.focus()
 }
 
 watch(open, async (value) => {
+  emit('update:open', value)
   if (value) {
     document.addEventListener('pointerdown', onDocumentPointerDown)
     await nextTick()
